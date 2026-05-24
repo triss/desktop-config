@@ -89,7 +89,7 @@ The deck layout keeps the master area visible and stacks non-master windows on t
 
 ## Status Bar
 
-`bin/dwm-status` writes the root window name for the dwm bar. It shows wifi, volume, battery, and clock text. The status area uses the Catppuccin Mocha colors configured in `src/dwm-6.4/config.h`.
+`bin/dwm-status` writes the root window name for the dwm bar. It shows wifi, volume, battery, and clock sections with Nerd Font icons and separators. The status area uses the Catppuccin Mocha colors configured in `src/dwm-6.4/config.h`.
 
 ## Wifi Picker
 
