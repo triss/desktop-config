@@ -120,11 +120,11 @@ if vim.fn.executable 'xclip' == 1 then
     name = 'xclip',
     copy = {
       ['+'] = 'xclip -selection clipboard',
-      ['*'] = 'xclip -selection clipboard',
+      ['*'] = 'xclip -selection primary',
     },
     paste = {
       ['+'] = 'xclip -selection clipboard -o',
-      ['*'] = 'xclip -selection clipboard -o',
+      ['*'] = 'xclip -selection primary -o',
     },
     cache_enabled = 0,
   }
@@ -133,16 +133,16 @@ elseif vim.fn.executable 'xsel' == 1 then
     name = 'xsel',
     copy = {
       ['+'] = 'xsel --clipboard --input',
-      ['*'] = 'xsel --clipboard --input',
+      ['*'] = 'xsel --primary --input',
     },
     paste = {
       ['+'] = 'xsel --clipboard --output',
-      ['*'] = 'xsel --clipboard --output',
+      ['*'] = 'xsel --primary --output',
     },
     cache_enabled = 0,
   }
 end
-vim.schedule(function() vim.o.clipboard = 'unnamed,unnamedplus' end)
+vim.o.clipboard = 'unnamed,unnamedplus'
 
 -- Enable break indent
 vim.o.breakindent = true

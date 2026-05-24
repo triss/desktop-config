@@ -27,6 +27,7 @@ install_deps() {
 			network-manager \
 			brightnessctl \
 			x11-xserver-utils \
+			xclip \
 			xdotool
 	fi
 }
