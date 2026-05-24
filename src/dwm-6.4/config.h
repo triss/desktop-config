@@ -21,8 +21,8 @@ static const char col_peach[]       = "#fab387";
 static const char *colors[][3]      = {
 	/*               fg         bg         border   */
 	[SchemeNorm]   = { col_text,     col_base,   col_surface0 },
-	[SchemeSel]    = { col_crust,    col_mauve,  col_mauve    },
-	[SchemeStatus] = { col_green,    col_mantle, col_lavender },
+	[SchemeSel]    = { col_crust,    col_mauve,  col_peach    },
+	[SchemeStatus] = { col_peach,    col_mantle, col_peach    },
 };
 static const unsigned int cornerradius = 12;
 
@@ -73,7 +73,7 @@ static const Layout layouts[] = {
 #define SHCMD(cmd) { .v = (const char*[]){ "/bin/sh", "-c", cmd, NULL } }
 
 /* commands */
-static const char *dmenucmd[] = { "dmenu_run", "-fn", dmenufont, "-nb", col_crust, "-nf", col_text, "-sb", col_mauve, "-sf", col_crust, NULL };
+static const char *dmenucmd[] = { "dmenu_run", "-fn", dmenufont, "-nb", col_crust, "-nf", col_text, "-sb", col_peach, "-sf", col_crust, NULL };
 static const char *termcmd[]  = { "st", NULL };
 static const char *roficmd[]       = { "rofi", "-show", "combi", NULL };
 static const char *restartsessioncmd[] = { "/home/tris/.local/bin/restart-session", NULL };
