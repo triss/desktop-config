@@ -9,7 +9,7 @@ start_bg() {
 	name="$1"
 	shift
 
-	if nohup "$@" >>"$log_file" 2>&1 & then
+	if setsid -f "$@" >>"$log_file" 2>&1; then
 		printf 'started %s\n' "$name"
 	else
 		printf 'failed to start %s\n' "$name" >&2

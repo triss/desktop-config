@@ -3,6 +3,8 @@ set -eu
 
 reset='^r^'
 fg_crust='^f0^'
+fg_mantle='^f1^'
+fg_base='^f2^'
 bg_crust='^b0^'
 bg_mantle='^b1^'
 bg_base='^b2^'
