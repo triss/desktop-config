@@ -1519,27 +1519,29 @@ setclientshape(Client *c)
 {
 	GC gc;
 	Pixmap mask;
-	unsigned int radius, diameter;
+	unsigned int radius, diameter, w, h;
 
 	if (!cornerradius || c->isfullscreen) {
 		XShapeCombineMask(dpy, c->win, ShapeBounding, 0, 0, None, ShapeSet);
 		return;
 	}
 
-	radius = MIN(cornerradius, MIN(c->w, c->h) / 2);
+	w = c->w + 2 * c->bw;
+	h = c->h + 2 * c->bw;
+	radius = MIN(cornerradius, MIN(w, h) / 2);
 	diameter = 2 * radius;
-	mask = XCreatePixmap(dpy, c->win, c->w, c->h, 1);
+	mask = XCreatePixmap(dpy, c->win, w, h, 1);
 	gc = XCreateGC(dpy, mask, 0, NULL);
 	XSetForeground(dpy, gc, 0);
-	XFillRectangle(dpy, mask, gc, 0, 0, c->w, c->h);
+	XFillRectangle(dpy, mask, gc, 0, 0, w, h);
 	XSetForeground(dpy, gc, 1);
-	XFillRectangle(dpy, mask, gc, radius, 0, c->w - diameter, c->h);
-	XFillRectangle(dpy, mask, gc, 0, radius, c->w, c->h - diameter);
+	XFillRectangle(dpy, mask, gc, radius, 0, w - diameter, h);
+	XFillRectangle(dpy, mask, gc, 0, radius, w, h - diameter);
 	XFillArc(dpy, mask, gc, 0, 0, diameter, diameter, 90 * 64, 90 * 64);
-	XFillArc(dpy, mask, gc, c->w - diameter, 0, diameter, diameter, 0, 90 * 64);
-	XFillArc(dpy, mask, gc, 0, c->h - diameter, diameter, diameter, 180 * 64, 90 * 64);
-	XFillArc(dpy, mask, gc, c->w - diameter, c->h - diameter, diameter, diameter, 270 * 64, 90 * 64);
-	XShapeCombineMask(dpy, c->win, ShapeBounding, 0, 0, mask, ShapeSet);
+	XFillArc(dpy, mask, gc, w - diameter, 0, diameter, diameter, 0, 90 * 64);
+	XFillArc(dpy, mask, gc, 0, h - diameter, diameter, diameter, 180 * 64, 90 * 64);
+	XFillArc(dpy, mask, gc, w - diameter, h - diameter, diameter, diameter, 270 * 64, 90 * 64);
+	XShapeCombineMask(dpy, c->win, ShapeBounding, -c->bw, -c->bw, mask, ShapeSet);
 	XFreeGC(dpy, gc);
 	XFreePixmap(dpy, mask);
 }
