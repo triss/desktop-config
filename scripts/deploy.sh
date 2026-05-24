@@ -84,6 +84,31 @@ link_file() {
 	ln -sfn "$src" "$dst"
 }
 
+install_bashrc_hook() {
+	bashrc="$1"
+	theme_path="$2"
+	marker_begin="# >>> suckless bash theme >>>"
+	marker_end="# <<< suckless bash theme <<<"
+
+	mkdir -p "$(dirname -- "$bashrc")"
+
+	if [ ! -e "$bashrc" ]; then
+		cat > "$bashrc" <<EOF
+$marker_begin
+if [ -r "$theme_path" ]; then
+	. "$theme_path"
+fi
+$marker_end
+EOF
+		return 0
+	fi
+
+	if ! grep -Fq "$marker_begin" "$bashrc"; then
+		printf '\n%s\nif [ -r "%s" ]; then\n\t. "%s"\nfi\n%s\n' \
+			"$marker_begin" "$theme_path" "$theme_path" "$marker_end" >> "$bashrc"
+	fi
+}
+
 build_local() {
 	make -C "$repo_dir/src/st-0.9" clean install PREFIX="$home_dir/.local"
 	make -C "$repo_dir/src/dwm-6.4" clean
@@ -93,6 +118,9 @@ build_local() {
 
 deploy_links() {
 	link_file "$repo_dir/config/xsession" "$home_dir/.xsession"
+	link_file "$repo_dir/config/bash/theme.sh" "$home_dir/.config/suckless/bash/theme.sh"
+	link_file "$repo_dir/config/dircolors" "$home_dir/.config/suckless/dircolors"
+	install_bashrc_hook "$home_dir/.bashrc" "$home_dir/.config/suckless/bash/theme.sh"
 	link_file "$repo_dir/config/rofi/config.rasi" "$home_dir/.config/rofi/config.rasi"
 	link_file "$repo_dir/config/dunst/dunstrc" "$home_dir/.config/dunst/dunstrc"
 	link_file "$repo_dir/config/conky/conky.conf" "$home_dir/.config/conky/conky.conf"

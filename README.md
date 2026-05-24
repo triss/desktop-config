@@ -8,6 +8,8 @@ This repository is the canonical copy of this machine's suckless desktop setup.
 - `src/dwm-6.4`: patched `dwm`
 - `bin/`: helper scripts used by the dwm session
 - `config/`: config files linked into `$HOME`
+- `config/bash/theme.sh`: Bash prompt theme snippet
+- `config/dircolors`: `ls`/`dircolors` color theme
 - `config/nvim`: Neovim config linked to `~/.config/nvim`
 - `scripts/deploy.sh`: install dependencies, build, and link the setup
 
@@ -102,6 +104,7 @@ It opens from NetworkManager's cached scan results for speed and includes a `ref
 ## Neovim
 
 `scripts/deploy.sh nvim` installs the latest upstream stable Neovim release from the official Linux tarball and links it into the user `PATH`.
+`scripts/deploy.sh links` also installs the Bash prompt theme snippet under `~/.config/suckless/bash/theme.sh`, the `ls` color config under `~/.config/suckless/dircolors`, and appends a guarded source block to `~/.bashrc`.
 
 The Neovim config uses `xclip` or `xsel` for X selections:
 
