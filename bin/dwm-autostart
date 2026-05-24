@@ -50,6 +50,12 @@ start_bg() {
 		printf 'missing command: stalonetray\n' >&2
 	fi
 
+	if command -v udiskie >/dev/null 2>&1; then
+		start_bg udiskie udiskie --automount --notify
+	else
+		printf 'missing command: udiskie\n' >&2
+	fi
+
 	if [ -x "$HOME/.local/bin/dwm-status" ]; then
 		start_bg dwm-status "$HOME/.local/bin/dwm-status"
 	else

@@ -24,6 +24,7 @@ install_deps() {
 			rofi \
 			dunst \
 			stalonetray \
+			udiskie \
 			network-manager \
 			brightnessctl \
 			x11-xserver-utils \

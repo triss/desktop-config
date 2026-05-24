@@ -67,7 +67,9 @@ Media keys are also handled directly by `dwm`:
 
 - Sets the X root backdrop to Catppuccin Mocha `crust` (`#11111b`)
 - Sets keyboard repeat rate
-- Starts `dunst`, `stalonetray`, and `bin/dwm-status`
+- Starts `dunst`, `stalonetray`, `udiskie`, and `bin/dwm-status`
+
+`udiskie` automounts removable media through `udisks2`, normally under `/media/tris/<label-or-uuid>`.
 
 ## Brightness Permissions
 
