@@ -9,6 +9,8 @@ install_deps() {
 		sudo apt-get update
 		sudo apt-get install -y \
 			build-essential \
+			ca-certificates \
+			curl \
 			pkg-config \
 			libx11-dev \
 			libxext-dev \
@@ -19,7 +21,6 @@ install_deps() {
 			stterm \
 			dwm \
 			suckless-tools \
-			neovim \
 			rofi \
 			dunst \
 			stalonetray \
@@ -28,6 +29,46 @@ install_deps() {
 			x11-xserver-utils \
 			xdotool
 	fi
+}
+
+install_neovim_latest() {
+	nvim_arch="$(uname -m)"
+	case "$nvim_arch" in
+		x86_64|amd64)
+			nvim_asset="nvim-linux-x86_64.tar.gz"
+			nvim_dir="nvim-linux-x86_64"
+			;;
+		aarch64|arm64)
+			nvim_asset="nvim-linux-arm64.tar.gz"
+			nvim_dir="nvim-linux-arm64"
+			;;
+		*)
+			printf 'unsupported Neovim architecture: %s\n' "$nvim_arch" >&2
+			exit 1
+			;;
+	esac
+
+	nvim_url="https://github.com/neovim/neovim/releases/latest/download/$nvim_asset"
+	nvim_tmp="$(mktemp -d)"
+	nvim_opt="$home_dir/.local/opt"
+	nvim_install="$nvim_opt/$nvim_dir"
+	mkdir -p "$nvim_opt" "$home_dir/.local/bin"
+	trap 'rm -rf "$nvim_tmp"' EXIT HUP INT TERM
+
+	if command -v curl >/dev/null 2>&1; then
+		curl -fL "$nvim_url" -o "$nvim_tmp/$nvim_asset"
+	elif command -v wget >/dev/null 2>&1; then
+		wget -O "$nvim_tmp/$nvim_asset" "$nvim_url"
+	else
+		printf 'missing command: curl or wget\n' >&2
+		exit 1
+	fi
+
+	tar -C "$nvim_tmp" -xzf "$nvim_tmp/$nvim_asset"
+	rm -rf "$nvim_install"
+	mv "$nvim_tmp/$nvim_dir" "$nvim_install"
+	ln -sfn "$nvim_install/bin/nvim" "$home_dir/.local/bin/nvim"
+	"$home_dir/.local/bin/nvim" --version | sed -n '1p'
 }
 
 link_file() {
@@ -66,6 +107,9 @@ case "${1:-deploy}" in
 	deps)
 		install_deps
 		;;
+	nvim)
+		install_neovim_latest
+		;;
 	build)
 		build_local
 		;;
@@ -74,11 +118,12 @@ case "${1:-deploy}" in
 		;;
 	deploy)
 		install_deps
+		install_neovim_latest
 		build_local
 		deploy_links
 		;;
 	*)
-		printf 'usage: %s [deps|build|links|deploy]\n' "$0" >&2
+		printf 'usage: %s [deps|nvim|build|links|deploy]\n' "$0" >&2
 		exit 2
 		;;
 esac

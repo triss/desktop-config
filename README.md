@@ -21,12 +21,13 @@ Optional script targets:
 
 ```sh
 ./scripts/deploy.sh deps
+./scripts/deploy.sh nvim
 ./scripts/deploy.sh build
 ./scripts/deploy.sh links
 ```
 
 The deploy script builds `st` and `dwm` into `~/.local/bin`, then links the live config files and helper scripts back to this repository.
-It also links `config/nvim` to `~/.config/nvim`.
+It installs the latest upstream stable Neovim tarball into `~/.local/opt`, links `nvim` into `~/.local/bin`, and links `config/nvim` to `~/.config/nvim`.
 
 ### Codex deployment
 
