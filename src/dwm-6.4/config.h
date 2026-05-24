@@ -24,7 +24,7 @@ static const char *colors[][3]      = {
 	[SchemeSel]    = { col_crust,    col_mauve,  col_mauve    },
 	[SchemeStatus] = { col_text,     col_mantle, col_surface0 },
 };
-static const unsigned int cornerradius = 12;
+static const unsigned int cornerradius = 0;
 
 /* tagging */
 static const char *tags[] = { "1", "2", "3", "4", "5", "6", "7", "8", "9" };
