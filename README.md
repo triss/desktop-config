@@ -94,6 +94,7 @@ The deck layout keeps the master area visible and stacks non-master windows on t
 ## Wifi Picker
 
 `bin/rofi-wifi` uses `nmcli` and `rofi` to list nearby wifi networks, connect to saved networks, and prompt for a password when needed.
+It opens from NetworkManager's cached scan results for speed and includes a `refresh scan` option for a full rescan.
 
 ## Neovim
 
@@ -104,6 +105,7 @@ The Neovim config uses `xclip` or `xsel` for X selections:
 - `+` maps to X11 CLIPBOARD
 - `*` maps to X11 PRIMARY for middle-click paste
 - plain yanks populate both through `clipboard=unnamed,unnamedplus`
+- Markdown files enable UK spell checking with `spelllang=en_gb`
 
 ## st
 
