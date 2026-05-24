@@ -5,6 +5,7 @@ reset='^r^'
 fg_crust='^f0^'
 fg_mantle='^f1^'
 fg_base='^f2^'
+fg_surface0='^f3^'
 bg_crust='^b0^'
 bg_mantle='^b1^'
 bg_base='^b2^'
@@ -49,11 +50,11 @@ while :; do
 	clock="$(date '+󰥔 %a %d %b %H:%M')"
 	status="$reset"
 	status="$status${bg_surface0}${fg_lavender}  $wifi  "
-	status="$status${bg_surface0}${fg_mantle}"
+	status="$status${bg_mantle}${fg_surface0}"
 	status="$status${bg_mantle}${fg_green}  $volume  "
-	status="$status${bg_mantle}${fg_base}"
+	status="$status${bg_base}${fg_mantle}"
 	status="$status${bg_base}${battery_fg}  $battery  "
-	status="$status${bg_base}${fg_crust}"
+	status="$status${bg_crust}${fg_base}"
 	status="$status${bg_crust}${fg_text}  $clock  "
 	status="$status$reset"
 	xsetroot -name "$status"
