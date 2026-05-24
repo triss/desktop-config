@@ -21,7 +21,7 @@ static const char col_peach[]       = "#fab387";
 static const char *colors[][3]      = {
 	/*               fg         bg         border   */
 	[SchemeNorm]   = { col_text,     col_base,   col_surface0 },
-	[SchemeSel]    = { col_crust,    col_mauve,  col_peach    },
+	[SchemeSel]    = { col_crust,    col_mauve,  col_mauve    },
 	[SchemeStatus] = { col_green,    col_mantle, col_lavender },
 };
 static const unsigned int cornerradius = 12;
@@ -55,8 +55,8 @@ static const int gappov      = 10;   /* vertical outer gap between windows and s
 
 static const Layout layouts[] = {
 	/* symbol     arrange function */
-	{ "[D]",      deck },    /* first entry is default */
-	{ "[]=",      tile },
+	{ "[]=",      tile },    /* first entry is default */
+	{ "[D]",      deck },
 	{ "[M]",      monocle },
 	{ "><>",      NULL },    /* no layout function means floating behavior */
 };
@@ -102,7 +102,7 @@ static const Key keys[] = {
 	{ MODKEY|ShiftMask,             XK_0,      defaultgaps,    {0} },
 	{ MODKEY,                       XK_Return, zoom,           {0} },
 	{ MODKEY,                       XK_grave,  setlayout,      {.v = &layouts[0]} },
-	{ MODKEY,                       XK_t,      setlayout,      {.v = &layouts[1]} },
+	{ MODKEY,                       XK_d,      setlayout,      {.v = &layouts[1]} },
 	{ MODKEY,                       XK_f,      setlayout,      {.v = &layouts[2]} },
 	{ MODKEY|ShiftMask,             XK_f,      setlayout,      {.v = &layouts[3]} },
 	{ MODKEY,                       XK_r,      quit,           {.i = 1 } },
