@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /usr/bin/dmenu_run -fn 'FiraCode Nerd Font Mono:size=18.7' "$@"

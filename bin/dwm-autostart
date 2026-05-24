@@ -1,0 +1,51 @@
+#!/bin/sh
+set -u
+
+log_dir="$HOME/.local/state/dwm"
+log_file="$log_dir/autostart.log"
+mkdir -p "$log_dir"
+
+start_bg() {
+	name="$1"
+	shift
+
+	if nohup "$@" >>"$log_file" 2>&1 & then
+		printf 'started %s\n' "$name"
+	else
+		printf 'failed to start %s\n' "$name" >&2
+	fi
+}
+
+{
+	printf '%s\n' "--- dwm-autostart $(date '+%Y-%m-%d %H:%M:%S') ---"
+
+	killall -q stalonetray dunst dwm-status 2>/dev/null || true
+
+	if command -v xset >/dev/null 2>&1; then
+		xset r rate 250 40 || printf 'xset repeat-rate setup failed\n' >&2
+	fi
+
+	if command -v dunst >/dev/null 2>&1; then
+		start_bg dunst dunst
+	else
+		printf 'missing command: dunst\n' >&2
+	fi
+
+	if command -v stalonetray >/dev/null 2>&1 && [ -r "$HOME/.config/stalonetray/stalonetrayrc" ]; then
+		start_bg stalonetray stalonetray --config "$HOME/.config/stalonetray/stalonetrayrc"
+	elif command -v stalonetray >/dev/null 2>&1; then
+		start_bg stalonetray stalonetray
+	else
+		printf 'missing command: stalonetray\n' >&2
+	fi
+
+	if [ -x "$HOME/.local/bin/dwm-status" ]; then
+		start_bg dwm-status "$HOME/.local/bin/dwm-status"
+	else
+		printf 'missing executable: %s\n' "$HOME/.local/bin/dwm-status" >&2
+	fi
+
+	if command -v feh >/dev/null 2>&1 && [ -x "$HOME/.fehbg" ]; then
+		start_bg fehbg "$HOME/.fehbg"
+	fi
+} >>"$log_file" 2>&1

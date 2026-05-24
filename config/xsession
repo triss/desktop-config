@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+
+export TERMINAL="${TERMINAL:-st}"
+if ! command -v "$TERMINAL" >/dev/null 2>&1; then
+	export TERMINAL="gnome-terminal"
+fi
+
+"$HOME/.local/bin/dwm-autostart"
+exec "$HOME/.local/bin/dwm"

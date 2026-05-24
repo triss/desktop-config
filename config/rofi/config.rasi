@@ -1,0 +1,69 @@
+configuration {
+	modes: [window, drun, run, combi];
+	combi-modes: [window, drun, run];
+	show-icons: true;
+	window-format: "{w} {c} {t}";
+	matching: "fuzzy";
+	sort: true;
+	kb-row-up: "Up,Control+k";
+	kb-row-down: "Down,Control+j";
+	kb-accept-entry: "Return,Control+m";
+	kb-remove-char-back: "BackSpace,Shift+BackSpace";
+	kb-remove-to-eol: "Control+Shift+e";
+	kb-mode-next: "Control+Shift+l";
+	kb-mode-previous: "Control+Shift+h";
+	kb-mode-complete: "";
+}
+
+* {
+	font: "FiraCode Nerd Font Mono 18.7";
+	background: #181818;
+	foreground: #eeeeee;
+	selected: #5f875f;
+	urgent: #af5f5f;
+	active: #87afaf;
+}
+
+window {
+	width: 56%;
+	location: center;
+	border: 2px;
+	border-color: @selected;
+	background-color: @background;
+}
+
+mainbox {
+	padding: 8px;
+	background-color: @background;
+}
+
+inputbar {
+	padding: 6px;
+	children: [prompt, entry];
+	background-color: #222222;
+}
+
+prompt {
+	padding: 0 8px 0 0;
+	text-color: @active;
+}
+
+entry {
+	text-color: @foreground;
+}
+
+listview {
+	lines: 12;
+	scrollbar: false;
+	background-color: @background;
+}
+
+element {
+	padding: 6px;
+	text-color: @foreground;
+}
+
+element selected {
+	background-color: @selected;
+	text-color: #ffffff;
+}

@@ -1,0 +1,10 @@
+geometry 1x1-8+24
+icon_size 22
+grow_gravity NE
+background "#181818"
+kludges force_icons_size
+sticky true
+window_strut none
+window_type dock
+transparent false
+skip_taskbar true

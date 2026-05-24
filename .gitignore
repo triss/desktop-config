@@ -1,0 +1,5 @@
+*.o
+*.orig
+*.rej
+/src/dwm-6.4/dwm
+/src/st-0.9/st

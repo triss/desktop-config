@@ -1,0 +1,40 @@
+[global]
+	monitor = 0
+	follow = keyboard
+	width = 360
+	height = 300
+	origin = top-right
+	offset = 10x54
+	notification_limit = 6
+	font = FiraCode Nerd Font Mono 17
+	format = "<b>%s</b>\n%b"
+	markup = full
+	sort = yes
+	indicate_hidden = yes
+	padding = 10
+	horizontal_padding = 10
+	frame_width = 2
+	frame_color = "#5f875f"
+	separator_color = frame
+	icon_position = left
+	min_icon_size = 24
+	max_icon_size = 64
+	show_age_threshold = 60
+	ellipsize = middle
+	stack_duplicates = true
+
+[urgency_low]
+	background = "#181818"
+	foreground = "#d0d0d0"
+	timeout = 4
+
+[urgency_normal]
+	background = "#181818"
+	foreground = "#eeeeee"
+	timeout = 8
+
+[urgency_critical]
+	background = "#3a1f1f"
+	foreground = "#ffffff"
+	frame_color = "#af5f5f"
+	timeout = 0
