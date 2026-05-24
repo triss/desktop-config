@@ -22,6 +22,11 @@ start_bg() {
 	killall -q stalonetray dunst dwm-status 2>/dev/null || true
 
 	if command -v xsetroot >/dev/null 2>&1; then
+		# Theme backdrop options:
+		# #11111b crust
+		# #181825 mantle
+		# #1e1e2e base
+		# #313244 surface0
 		xsetroot -solid '#11111b' || printf 'xsetroot background setup failed\n' >&2
 	else
 		printf 'missing command: xsetroot\n' >&2
