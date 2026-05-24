@@ -28,8 +28,8 @@ beautify_cell() {
 
 separator() {
 	current_bg="$1"
-	next_bg="$2"
-	printf '%s%s' "$current_bg" "$next_bg"
+	next_fg="$2"
+	printf '%s%s' "$current_bg" "$next_fg"
 }
 
 battery_label="n/a"
@@ -73,11 +73,11 @@ clock="$(date '+%a %d %b %H:%M')"
 
 status="$reset"
 status="$status$(beautify_cell "$bg_surface0" "$fg_lavender" "$wifi_icon" "$wifi_label")"
-status="$status$(separator "$bg_mantle" "$fg_surface0")"
+status="$status$(separator "$bg_surface0" "$fg_mantle")"
 status="$status$(beautify_cell "$bg_mantle" "$fg_green" "$volume_icon" "$volume_label")"
-status="$status$(separator "$bg_base" "$fg_mantle")"
+status="$status$(separator "$bg_mantle" "$fg_base")"
 status="$status$(beautify_cell "$bg_base" "$battery_fg" "$battery_icon" "$battery_label")"
-status="$status$(separator "$bg_crust" "$fg_base")"
+status="$status$(separator "$bg_base" "$fg_crust")"
 status="$status$(beautify_cell "$bg_crust" "$fg_text" "$clock_icon" "$clock")"
 status="$status$reset"
 
