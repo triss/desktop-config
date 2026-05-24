@@ -2,6 +2,7 @@
 set -eu
 
 prompt='wifi'
+refresh_label='refresh scan'
 
 need() {
 	if ! command -v "$1" >/dev/null 2>&1; then
@@ -15,8 +16,9 @@ need rofi
 
 nmcli radio wifi on >/dev/null 2>&1 || true
 
-networks="$(
-	nmcli -t -f IN-USE,SIGNAL,SECURITY,SSID device wifi list --rescan yes 2>/dev/null |
+list_networks() {
+	rescan="$1"
+	nmcli -t -f IN-USE,SIGNAL,SECURITY,SSID device wifi list --rescan "$rescan" 2>/dev/null |
 	awk '
 	function split_escaped(s, out,    i, c, n, esc) {
 		n = 1
@@ -70,15 +72,30 @@ networks="$(
 	}' |
 	sort -n |
 	cut -f2-
-)"
+}
+
+networks="$(list_networks no)"
 
 if [ -z "$networks" ]; then
-	rofi -e "no wifi networks found"
-	exit 1
+	networks="$(list_networks yes)"
 fi
 
-selection="$(printf '%s\n' "$networks" | rofi -dmenu -i -p "$prompt")"
+if [ -z "$networks" ]; then
+	selection="$(printf '%s\n' "$refresh_label" | rofi -dmenu -i -p "$prompt")"
+else
+	selection="$(printf '%s\n%s\n' "$refresh_label" "$networks" | rofi -dmenu -i -p "$prompt")"
+fi
 [ -n "$selection" ] || exit 0
+
+if [ "$selection" = "$refresh_label" ]; then
+	networks="$(list_networks yes)"
+	if [ -z "$networks" ]; then
+		rofi -e "no wifi networks found"
+		exit 1
+	fi
+	selection="$(printf '%s\n' "$networks" | rofi -dmenu -i -p "$prompt")"
+	[ -n "$selection" ] || exit 0
+fi
 
 ssid="${selection#* | }"
 
