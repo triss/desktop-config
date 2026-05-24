@@ -42,3 +42,9 @@ The deploy script builds `st` and `dwm` into `~/.local/bin`, then links the live
 - `Super+Shift+1..9`: move window to tag
 
 `sxhkd` is no longer required for dwm shortcuts. `config/sxhkd/sxhkdrc` is kept only as a legacy reference.
+
+## st
+
+- Mouse wheel: scroll terminal history
+- `Shift+PageUp` / `Shift+PageDown`: page through terminal history
+- `Ctrl+=` / `Ctrl+-`: increase/decrease font size
