@@ -26,8 +26,8 @@ Optional script targets:
 ./scripts/deploy.sh links
 ```
 
-The deploy script builds `st` and `dwm` into `~/.local/bin`, then links the live config files and helper scripts back to this repository.
-It installs the latest upstream stable Neovim tarball into `~/.local/opt`, links `nvim` into `~/.local/bin`, and links `config/nvim` to `~/.config/nvim`.
+The deploy script builds `st` and `dwm` into `~/.local/bin`, installs the latest upstream stable Neovim tarball into `~/.local/opt`, then links the live config files and helper scripts back to this repository.
+It links `nvim` into both `~/.local/bin` and `~/bin`, and links `config/nvim` to `~/.config/nvim`.
 
 ### Codex deployment
 
@@ -62,6 +62,16 @@ Media keys are also handled directly by `dwm`:
 - Screen brightness down, screen brightness up
 - Keyboard backlight down, keyboard backlight up
 
+## Session Startup
+
+`config/xsession` puts `~/.local/bin` and `~/bin` first in `PATH`, runs `bin/dwm-autostart`, then starts `~/.local/bin/dwm`.
+
+`bin/dwm-autostart`:
+
+- Sets the X root backdrop to Catppuccin Mocha `crust` (`#11111b`)
+- Sets keyboard repeat rate
+- Starts `dunst`, `stalonetray`, and `bin/dwm-status`
+
 ## dwm Patches
 
 This dwm build includes:
@@ -74,7 +84,7 @@ This dwm build includes:
 - Native `Super+w` wifi picker integration
 - Native `Super+r` dwm restart
 
-The X root backdrop is set to Catppuccin Mocha `crust` (`#11111b`) during `bin/dwm-autostart`.
+The deck layout keeps the master area visible and stacks non-master windows on the right as a single deck.
 
 ## Status Bar
 
@@ -83,6 +93,16 @@ The X root backdrop is set to Catppuccin Mocha `crust` (`#11111b`) during `bin/d
 ## Wifi Picker
 
 `bin/rofi-wifi` uses `nmcli` and `rofi` to list nearby wifi networks, connect to saved networks, and prompt for a password when needed.
+
+## Neovim
+
+`scripts/deploy.sh nvim` installs the latest upstream stable Neovim release from the official Linux tarball and links it into the user `PATH`.
+
+The Neovim config uses `xclip` or `xsel` for X selections:
+
+- `+` maps to X11 CLIPBOARD
+- `*` maps to X11 PRIMARY for middle-click paste
+- plain yanks populate both through `clipboard=unnamed,unnamedplus`
 
 ## st
 
