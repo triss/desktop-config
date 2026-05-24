@@ -72,13 +72,13 @@ clock_icon='󰥔'
 clock="$(date '+%a %d %b %H:%M')"
 
 status="$reset"
-status="$status$(beautify_cell "$bg_surface0" "$fg_peach" "$wifi_icon" "$wifi_label")"
+status="$status$(beautify_cell "$bg_surface0" "$fg_text" "$wifi_icon" "$wifi_label")"
 status="$status$(separator "$bg_surface0" "$fg_mantle")"
 status="$status$(beautify_cell "$bg_mantle" "$fg_green" "$volume_icon" "$volume_label")"
 status="$status$(separator "$bg_mantle" "$fg_base")"
-status="$status$(beautify_cell "$bg_base" "$battery_fg" "$battery_icon" "$battery_label")"
+status="$status$(beautify_cell "$bg_base" "$fg_text" "$battery_icon" "$battery_label")"
 status="$status$(separator "$bg_base" "$fg_crust")"
-status="$status$(beautify_cell "$bg_crust" "$fg_peach" "$clock_icon" "$clock")"
+status="$status$(beautify_cell "$bg_crust" "$fg_text" "$clock_icon" "$clock")"
 status="$status$reset"
 
 printf '%s\n' "$status"
