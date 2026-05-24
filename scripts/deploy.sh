@@ -52,7 +52,7 @@ install_neovim_latest() {
 	nvim_tmp="$(mktemp -d)"
 	nvim_opt="$home_dir/.local/opt"
 	nvim_install="$nvim_opt/$nvim_dir"
-	mkdir -p "$nvim_opt" "$home_dir/.local/bin"
+	mkdir -p "$nvim_opt" "$home_dir/.local/bin" "$home_dir/bin"
 	trap 'rm -rf "$nvim_tmp"' EXIT HUP INT TERM
 
 	if command -v curl >/dev/null 2>&1; then
@@ -68,6 +68,7 @@ install_neovim_latest() {
 	rm -rf "$nvim_install"
 	mv "$nvim_tmp/$nvim_dir" "$nvim_install"
 	ln -sfn "$nvim_install/bin/nvim" "$home_dir/.local/bin/nvim"
+	ln -sfn "$nvim_install/bin/nvim" "$home_dir/bin/nvim"
 	"$home_dir/.local/bin/nvim" --version | sed -n '1p'
 }
 
