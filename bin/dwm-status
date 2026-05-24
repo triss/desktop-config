@@ -1,79 +1,8 @@
 #!/bin/sh
 set -eu
 
-reset='^r^'
-
-# dwm color slots used by the status bar parser
-fg_crust='^f0^'
-fg_mantle='^f1^'
-fg_base='^f2^'
-fg_surface0='^f3^'
-fg_text='^f4^'
-fg_lavender='^f5^'
-fg_mauve='^f6^'
-fg_green='^f7^'
-fg_peach='^f8^'
-bg_crust='^b0^'
-bg_mantle='^b1^'
-bg_base='^b2^'
-bg_surface0='^b3^'
-
-beautify_cell() {
-	bg="$1"
-	fg="$2"
-	icon="$3"
-	value="$4"
-	printf '%s%s  %s %s  ' "$bg" "$fg" "$icon" "$value"
-}
-
 while :; do
-	battery="󰁹 n/a"
-	battery_fg="$fg_peach"
-	for bat in /sys/class/power_supply/BAT*; do
-		[ -d "$bat" ] || continue
-		capacity="$(cat "$bat/capacity" 2>/dev/null || true)"
-		status="$(cat "$bat/status" 2>/dev/null || true)"
-		case "$status" in
-			Charging)
-				bat_icon="󰂄"
-				battery_fg="$fg_green"
-				;;
-			Full)
-				bat_icon="󰁹"
-				battery_fg="$fg_lavender"
-				;;
-			*)
-				bat_icon="󰁹"
-				battery_fg="$fg_peach"
-				;;
-		esac
-		[ -n "$capacity" ] && battery="${bat_icon} ${capacity}%"
-		break
-	done
-	battery_icon='󰁹'
-	[ "$battery_fg" = "$fg_green" ] && battery_icon='󰂄'
-
-	wifi="$(iwgetid -r 2>/dev/null || true)"
-	wifi_icon='󰖩'
-	wifi_label="$wifi"
-	[ -z "$wifi_label" ] && wifi_icon='󰖪' && wifi_label='down'
-
-	volume="$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null | awk '{print int($2 * 100) "%"}' || true)"
-	volume_icon='󰕾'
-	volume_label="$volume"
-	[ -z "$volume_label" ] && volume_icon='󰖁' && volume_label='n/a'
-
-	clock_icon='󰥔'
-	clock="$(date '+%a %d %b %H:%M')"
-	status="$reset"
-	status="$status$(beautify_cell "$bg_surface0" "$fg_lavender" "$wifi_icon" "$wifi_label")"
-	status="$status${bg_mantle}${fg_surface0}"
-	status="$status$(beautify_cell "$bg_mantle" "$fg_green" "$volume_icon" "$volume_label")"
-	status="$status${bg_base}${fg_mantle}"
-	status="$status$(beautify_cell "$bg_base" "$battery_fg" "$battery_icon" "$battery")"
-	status="$status${bg_crust}${fg_base}"
-	status="$status$(beautify_cell "$bg_crust" "$fg_text" "$clock_icon" "$clock")"
-	status="$status$reset"
+	status="$("$HOME/.local/bin/dwm-status-string")"
 	xsetroot -name "$status"
 	sleep 1
 done

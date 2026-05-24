@@ -98,11 +98,12 @@ deploy_links() {
 	link_file "$repo_dir/config/nvim" "$home_dir/.config/nvim"
 	link_file "$repo_dir/config/stalonetray/stalonetrayrc" "$home_dir/.config/stalonetray/stalonetrayrc"
 	link_file "$repo_dir/bin/dwm-autostart" "$home_dir/.local/bin/dwm-autostart"
+	link_file "$repo_dir/bin/dwm-status-string" "$home_dir/.local/bin/dwm-status-string"
 	link_file "$repo_dir/bin/dwm-status" "$home_dir/.local/bin/dwm-status"
 	link_file "$repo_dir/bin/rofi-wifi" "$home_dir/.local/bin/rofi-wifi"
 	link_file "$repo_dir/bin/dmenu" "$home_dir/.local/bin/dmenu"
 	link_file "$repo_dir/bin/dmenu_run" "$home_dir/.local/bin/dmenu_run"
-	chmod +x "$repo_dir/bin/dwm-autostart" "$repo_dir/bin/dwm-status" "$repo_dir/bin/rofi-wifi" "$repo_dir/bin/dmenu" "$repo_dir/bin/dmenu_run"
+	chmod +x "$repo_dir/bin/dwm-autostart" "$repo_dir/bin/dwm-status-string" "$repo_dir/bin/dwm-status" "$repo_dir/bin/rofi-wifi" "$repo_dir/bin/dmenu" "$repo_dir/bin/dmenu_run"
 }
 
 install_udev_rules() {
