@@ -38,7 +38,7 @@ separator() {
 }
 
 battery_label="n/a"
-battery_bg="$bg_green"
+battery_bg="$bg_mantle"
 for bat in /sys/class/power_supply/BAT*; do
 	[ -d "$bat" ] || continue
 	capacity="$(cat "$bat/capacity" 2>/dev/null || true)"
@@ -46,22 +46,22 @@ for bat in /sys/class/power_supply/BAT*; do
 	case "$status" in
 		Charging)
 			bat_icon="󰂄"
-			battery_bg="$bg_green"
+			battery_bg="$bg_mantle"
 			;;
 		Full)
 			bat_icon="󰁹"
-			battery_bg="$bg_mauve"
+			battery_bg="$bg_mantle"
 			;;
 		*)
 			bat_icon="󰁹"
-			battery_bg="$bg_green"
+			battery_bg="$bg_mantle"
 			;;
 	esac
 	[ -n "$capacity" ] && battery_label="${capacity}%"
 	break
 done
 battery_icon='󰁹'
-[ "$battery_bg" = "$bg_green" ] && battery_icon='󰂄'
+[ "$battery_bg" = "$bg_mantle" ] && battery_icon='󰂄'
 
 wifi="$(iwgetid -r 2>/dev/null || true)"
 wifi_icon='󰖩'
@@ -77,13 +77,13 @@ clock_icon='󰥔'
 clock="$(date '+%a %d %b %H:%M')"
 
 status="$reset"
-status="$status$(beautify_cell "$bg_lavender" "$fg_crust" "$wifi_icon" "$wifi_label")"
-status="$status$(separator "$bg_lavender" "$fg_peach")"
-status="$status$(beautify_cell "$bg_peach" "$fg_crust" "$volume_icon" "$volume_label")"
-status="$status$(separator "$bg_peach" "$fg_green")"
-status="$status$(beautify_cell "$bg_green" "$fg_crust" "$battery_icon" "$battery_label")"
-status="$status$(separator "$bg_green" "$fg_mauve")"
-status="$status$(beautify_cell "$bg_mauve" "$fg_crust" "$clock_icon" "$clock")"
+status="$status$(beautify_cell "$bg_crust" "$fg_text" "$wifi_icon" "$wifi_label")"
+status="$status$(separator "$bg_crust" "$fg_lavender")"
+status="$status$(beautify_cell "$bg_lavender" "$fg_crust" "$volume_icon" "$volume_label")"
+status="$status$(separator "$bg_lavender" "$fg_mantle")"
+status="$status$(beautify_cell "$bg_mantle" "$fg_green" "$battery_icon" "$battery_label")"
+status="$status$(separator "$bg_mantle" "$fg_peach")"
+status="$status$(beautify_cell "$bg_peach" "$fg_mantle" "$clock_icon" "$clock")"
 status="$status$reset"
 
 printf '%s\n' "$status"
