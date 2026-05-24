@@ -46,7 +46,7 @@ Codex should make changes in this repository first and deploy only through `./sc
 - `Super+d`: deck layout
 - `Super+f`: monocle layout
 - `Super+Shift+f`: floating layout
-- `Super+r`: restart dwm
+- `Super+r`: restart the session
 - `Super+Shift+q`: close focused window
 - `Super+1..9`: view tag
 - `Super+Ctrl+1..9`: toggle tag view
@@ -84,7 +84,7 @@ This dwm build includes:
 - Rounded client corners using the X Shape extension
 - Native media key handling
 - Native `Super+w` wifi picker integration
-- Native `Super+r` dwm restart
+- Native `Super+r` session restart
 
 The deck layout keeps the master area visible and stacks non-master windows on the right as a single deck.
 

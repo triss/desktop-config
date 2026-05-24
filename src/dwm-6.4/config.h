@@ -76,6 +76,7 @@ static const Layout layouts[] = {
 static const char *dmenucmd[] = { "dmenu_run", "-fn", dmenufont, "-nb", col_crust, "-nf", col_text, "-sb", col_mauve, "-sf", col_crust, NULL };
 static const char *termcmd[]  = { "st", NULL };
 static const char *roficmd[]       = { "rofi", "-show", "combi", NULL };
+static const char *restartsessioncmd[] = { "/home/tris/.local/bin/restart-session", NULL };
 
 static const Key keys[] = {
 	/* modifier                     key        function        argument */
@@ -97,7 +98,7 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_d,      setlayout,      {.v = &layouts[1]} },
 	{ MODKEY,                       XK_f,      setlayout,      {.v = &layouts[2]} },
 	{ MODKEY|ShiftMask,             XK_f,      setlayout,      {.v = &layouts[3]} },
-	{ MODKEY,                       XK_r,      quit,           {.i = 1 } },
+	{ MODKEY,                       XK_r,      spawn,          {.v = restartsessioncmd } },
 	{ MODKEY|ShiftMask,             XK_q,      killclient,     {0} },
 	TAGKEYS(                        XK_1,                      0)
 	TAGKEYS(                        XK_2,                      1)
