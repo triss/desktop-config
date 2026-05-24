@@ -27,9 +27,9 @@ Optional script targets:
 ./scripts/deploy.sh udev
 ```
 
-The deploy script builds `st` and `dwm` into `~/.local/bin`, installs the latest upstream stable Neovim tarball into `~/.local/opt`, then links the live config files and helper scripts back to this repository.
+The deploy script builds `st` and `dwm` into `~/.local/bin`, installs the latest upstream stable Neovim tarball into `~/.local/opt`, links the live config files and helper scripts back to this repository, and installs the backlight udev rule.
 It links `nvim` into both `~/.local/bin` and `~/bin`, and links `config/nvim` to `~/.config/nvim`.
-The `udev` target installs the backlight permission rule into `/etc/udev/rules.d/` and needs admin privileges. The normal `deploy` target also installs it now.
+The `udev` target installs only the backlight permission rule into `/etc/udev/rules.d/` and needs admin privileges.
 
 ### Codex deployment
 
