@@ -169,6 +169,8 @@ static void detachstack(Client *c);
 static Monitor *dirtomon(int dir);
 static void drawbar(Monitor *m);
 static void drawbars(void);
+static unsigned int statusw(const char *text);
+static void drawstatusbar(int x, const char *text);
 static void enternotify(XEvent *e);
 static void expose(XEvent *e);
 static void focus(Client *c);
@@ -292,6 +294,31 @@ static int gappihcur = gappih;
 static int gappivcur = gappiv;
 static int gappohcur = gappoh;
 static int gappovcur = gappov;
+enum {
+	StatusCrust,
+	StatusMantle,
+	StatusBase,
+	StatusSurface0,
+	StatusText,
+	StatusLavender,
+	StatusMauve,
+	StatusGreen,
+	StatusPeach,
+	StatusLast
+};
+static const char *statushex[StatusLast] = {
+	col_crust,
+	col_mantle,
+	col_base,
+	col_surface0,
+	col_text,
+	col_lavender,
+	col_mauve,
+	col_green,
+	col_peach,
+};
+static Clr statuspalette[StatusLast];
+static Clr statusscheme[3];
 
 /* compile-time check if all tags fit into an unsigned int bit array. */
 struct NumTags { char limitexceeded[LENGTH(tags) > 31 ? -1 : 1]; };
@@ -464,7 +491,7 @@ buttonpress(XEvent *e)
 			arg.ui = 1 << i;
 		} else if (ev->x < x + TEXTW(selmon->ltsymbol))
 			click = ClkLtSymbol;
-		else if (ev->x > selmon->ww - (int)TEXTW(stext))
+		else if (ev->x > selmon->ww - (int)statusw(stext))
 			click = ClkStatusText;
 		else
 			click = ClkWinTitle;
@@ -773,9 +800,8 @@ drawbar(Monitor *m)
 
 	/* draw status first so it can be overdrawn by tags later */
 	if (m == selmon) { /* status is only drawn on selected monitor */
-		drw_setscheme(drw, scheme[SchemeStatus]);
-		tw = TEXTW(stext) - lrpad + 2; /* 2px right padding */
-		drw_text(drw, m->ww - tw, 0, tw, bh, 0, stext, 0);
+		tw = statusw(stext);
+		drawstatusbar(m->ww - tw, stext);
 	}
 
 	for (c = m->clients; c; c = c->next) {
@@ -819,6 +845,87 @@ drawbars(void)
 
 	for (m = mons; m; m = m->next)
 		drawbar(m);
+}
+
+unsigned int
+statusw(const char *text)
+{
+	unsigned int w = 0;
+	const char *p, *chunk;
+	char buf[256];
+	size_t len;
+
+	for (p = text; *p; ) {
+		if (*p == '^') {
+			if ((p[1] == 'f' || p[1] == 'b') && p[2] >= '0' && p[2] <= '9' && p[3] == '^') {
+				p += 4;
+				continue;
+			}
+			if (p[1] == 'r' && p[2] == '^') {
+				p += 3;
+				continue;
+			}
+		}
+		chunk = p;
+		while (*p && *p != '^')
+			p++;
+		len = (size_t)(p - chunk);
+		if (len > 0) {
+			if (len >= sizeof buf)
+				len = sizeof buf - 1;
+			memcpy(buf, chunk, len);
+			buf[len] = '\0';
+			w += drw_fontset_getwidth(drw, buf);
+		}
+	}
+	return w;
+}
+
+void
+drawstatusbar(int x, const char *text)
+{
+	Clr fg = statuspalette[StatusText];
+	Clr bg = statuspalette[StatusMantle];
+	const char *p, *chunk;
+	char buf[256];
+	size_t len;
+	int w;
+
+	for (p = text; *p; ) {
+		if (*p == '^') {
+			if ((p[1] == 'f' || p[1] == 'b') && p[2] >= '0' && p[2] <= '9' && p[3] == '^') {
+				if (p[1] == 'f')
+					fg = statuspalette[p[2] - '0'];
+				else
+					bg = statuspalette[p[2] - '0'];
+				p += 4;
+				continue;
+			}
+			if (p[1] == 'r' && p[2] == '^') {
+				fg = statuspalette[StatusText];
+				bg = statuspalette[StatusMantle];
+				p += 3;
+				continue;
+			}
+		}
+		chunk = p;
+		while (*p && *p != '^')
+			p++;
+		len = (size_t)(p - chunk);
+		if (len > 0) {
+			if (len >= sizeof buf)
+				len = sizeof buf - 1;
+			memcpy(buf, chunk, len);
+			buf[len] = '\0';
+			statusscheme[ColFg] = fg;
+			statusscheme[ColBg] = bg;
+			statusscheme[ColBorder] = bg;
+			drw_setscheme(drw, statusscheme);
+			w = drw_fontset_getwidth(drw, buf);
+			drw_text(drw, x, 0, w, bh, 0, buf, 0);
+			x += w;
+		}
+	}
 }
 
 void
@@ -1703,6 +1810,8 @@ setup(void)
 	scheme = ecalloc(LENGTH(colors), sizeof(Clr *));
 	for (i = 0; i < LENGTH(colors); i++)
 		scheme[i] = drw_scm_create(drw, colors[i], 3);
+	for (i = 0; i < StatusLast; i++)
+		drw_clr_create(drw, &statuspalette[i], statushex[i]);
 	XSetWindowBackground(dpy, root, scheme[SchemeNorm][ColBg].pixel);
 	XClearWindow(dpy, root);
 	/* init bars */
