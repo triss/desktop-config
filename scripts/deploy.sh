@@ -105,6 +105,20 @@ deploy_links() {
 	chmod +x "$repo_dir/bin/dwm-autostart" "$repo_dir/bin/dwm-status" "$repo_dir/bin/rofi-wifi" "$repo_dir/bin/dmenu" "$repo_dir/bin/dmenu_run"
 }
 
+install_udev_rules() {
+	if [ "${1:-}" = "--dry-run" ]; then
+		printf 'install: %s -> %s\n' "$repo_dir/config/udev/90-backlight.rules" "/etc/udev/rules.d/90-backlight.rules"
+		return 0
+	fi
+
+	if command -v install >/dev/null 2>&1; then
+		sudo install -m 644 "$repo_dir/config/udev/90-backlight.rules" /etc/udev/rules.d/90-backlight.rules
+	else
+		printf 'missing command: install\n' >&2
+		return 1
+	fi
+}
+
 case "${1:-deploy}" in
 	deps)
 		install_deps
@@ -118,6 +132,9 @@ case "${1:-deploy}" in
 	links)
 		deploy_links
 		;;
+	udev)
+		install_udev_rules
+		;;
 	deploy)
 		install_deps
 		install_neovim_latest
@@ -125,7 +142,7 @@ case "${1:-deploy}" in
 		deploy_links
 		;;
 	*)
-		printf 'usage: %s [deps|nvim|build|links|deploy]\n' "$0" >&2
+		printf 'usage: %s [deps|nvim|build|links|udev|deploy]\n' "$0" >&2
 		exit 2
 		;;
 esac

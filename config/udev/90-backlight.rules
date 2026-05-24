@@ -1,0 +1,2 @@
+SUBSYSTEM=="backlight", TAG+="uaccess"
+SUBSYSTEM=="leds", KERNEL=="*kbd_backlight", TAG+="uaccess"

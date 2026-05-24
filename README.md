@@ -24,10 +24,12 @@ Optional script targets:
 ./scripts/deploy.sh nvim
 ./scripts/deploy.sh build
 ./scripts/deploy.sh links
+./scripts/deploy.sh udev
 ```
 
 The deploy script builds `st` and `dwm` into `~/.local/bin`, installs the latest upstream stable Neovim tarball into `~/.local/opt`, then links the live config files and helper scripts back to this repository.
 It links `nvim` into both `~/.local/bin` and `~/bin`, and links `config/nvim` to `~/.config/nvim`.
+The `udev` target installs the backlight permission rule into `/etc/udev/rules.d/` and needs admin privileges.
 
 ### Codex deployment
 
@@ -66,6 +68,10 @@ Media keys are also handled directly by `dwm`:
 - Sets the X root backdrop to Catppuccin Mocha `crust` (`#11111b`)
 - Sets keyboard repeat rate
 - Starts `dunst`, `stalonetray`, and `bin/dwm-status`
+
+## Brightness Permissions
+
+`brightnessctl` needs permission to the backlight and keyboard-backlight devices. This repo includes [config/udev/90-backlight.rules](/home/tris/suckless/config/udev/90-backlight.rules) with `uaccess` tags for both. It must be installed under `/etc/udev/rules.d/` with admin privileges, then the affected devices or the machine need a replug/reboot or udev reload.
 
 ## dwm Patches
 
