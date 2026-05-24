@@ -37,6 +37,9 @@ separator() {
 	printf '%s%s' "$current_bg" "$next_fg"
 }
 
+# Left-pointing separator glyph options:
+#   ◀ ❮ ← ⟵ ⟸ ⟵
+
 battery_label="n/a"
 battery_bg="$bg_mantle"
 for bat in /sys/class/power_supply/BAT*; do
