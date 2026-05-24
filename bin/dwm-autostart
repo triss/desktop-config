@@ -21,6 +21,12 @@ start_bg() {
 
 	killall -q stalonetray dunst dwm-status 2>/dev/null || true
 
+	if command -v xsetroot >/dev/null 2>&1; then
+		xsetroot -solid '#11111b' || printf 'xsetroot background setup failed\n' >&2
+	else
+		printf 'missing command: xsetroot\n' >&2
+	fi
+
 	if command -v xset >/dev/null 2>&1; then
 		xset r rate 250 40 || printf 'xset repeat-rate setup failed\n' >&2
 	fi
@@ -45,7 +51,4 @@ start_bg() {
 		printf 'missing executable: %s\n' "$HOME/.local/bin/dwm-status" >&2
 	fi
 
-	if command -v feh >/dev/null 2>&1 && [ -x "$HOME/.fehbg" ]; then
-		start_bg fehbg "$HOME/.fehbg"
-	fi
 } >>"$log_file" 2>&1

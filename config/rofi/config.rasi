@@ -16,35 +16,43 @@ configuration {
 }
 
 * {
-	font: "FiraCode Nerd Font Mono 18.7";
-	background: #181818;
-	foreground: #eeeeee;
-	selected: #5f875f;
-	urgent: #af5f5f;
-	active: #87afaf;
+	font: "FiraCode Nerd Font Mono 18";
+	background: #1e1e2e;
+	background-alt: #181825;
+	surface: #313244;
+	overlay: #585b70;
+	foreground: #cdd6f4;
+	muted: #a6adc8;
+	selected: #89b4fa;
+	selected-fg: #11111b;
+	urgent: #f38ba8;
+	active: #a6e3a1;
 }
 
 window {
-	width: 56%;
+	width: 58%;
 	location: center;
 	border: 2px;
 	border-color: @selected;
+	border-radius: 8px;
 	background-color: @background;
 }
 
 mainbox {
-	padding: 8px;
+	padding: 10px;
+	spacing: 8px;
 	background-color: @background;
 }
 
 inputbar {
-	padding: 6px;
+	padding: 10px 12px;
+	border-radius: 6px;
 	children: [prompt, entry];
-	background-color: #222222;
+	background-color: @background-alt;
 }
 
 prompt {
-	padding: 0 8px 0 0;
+	padding: 0 10px 0 0;
 	text-color: @active;
 }
 
@@ -55,15 +63,50 @@ entry {
 listview {
 	lines: 12;
 	scrollbar: false;
+	spacing: 3px;
 	background-color: @background;
 }
 
 element {
-	padding: 6px;
+	padding: 8px 10px;
+	border-radius: 5px;
+	background-color: @background;
 	text-color: @foreground;
+}
+
+element alternate {
+	background-color: @background-alt;
+	text-color: @foreground;
+}
+
+element normal.normal,
+element alternate.normal {
+	background-color: inherit;
+	text-color: @foreground;
+}
+
+element normal.active,
+element alternate.active {
+	background-color: @surface;
+	text-color: @active;
+}
+
+element normal.urgent,
+element alternate.urgent {
+	background-color: @surface;
+	text-color: @urgent;
 }
 
 element selected {
 	background-color: @selected;
-	text-color: #ffffff;
+	text-color: @selected-fg;
+}
+
+element-icon {
+	size: 1.05em;
+	padding: 0 10px 0 0;
+}
+
+element-text {
+	text-color: inherit;
 }

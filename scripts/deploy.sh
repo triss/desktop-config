@@ -11,6 +11,7 @@ install_deps() {
 			build-essential \
 			pkg-config \
 			libx11-dev \
+			libxext-dev \
 			libxft-dev \
 			libfontconfig-dev \
 			libfreetype-dev \
@@ -18,9 +19,12 @@ install_deps() {
 			stterm \
 			dwm \
 			suckless-tools \
+			neovim \
 			rofi \
 			dunst \
 			stalonetray \
+			network-manager \
+			brightnessctl \
 			x11-xserver-utils \
 			xdotool
 	fi
@@ -48,14 +52,14 @@ deploy_links() {
 	link_file "$repo_dir/config/rofi/config.rasi" "$home_dir/.config/rofi/config.rasi"
 	link_file "$repo_dir/config/dunst/dunstrc" "$home_dir/.config/dunst/dunstrc"
 	link_file "$repo_dir/config/conky/conky.conf" "$home_dir/.config/conky/conky.conf"
+	link_file "$repo_dir/config/nvim" "$home_dir/.config/nvim"
 	link_file "$repo_dir/config/stalonetray/stalonetrayrc" "$home_dir/.config/stalonetray/stalonetrayrc"
-	link_file "$repo_dir/config/sxhkd/sxhkdrc" "$home_dir/.config/sxhkd/sxhkdrc"
 	link_file "$repo_dir/bin/dwm-autostart" "$home_dir/.local/bin/dwm-autostart"
 	link_file "$repo_dir/bin/dwm-status" "$home_dir/.local/bin/dwm-status"
-	link_file "$repo_dir/bin/suckless-switch" "$home_dir/.local/bin/suckless-switch"
+	link_file "$repo_dir/bin/rofi-wifi" "$home_dir/.local/bin/rofi-wifi"
 	link_file "$repo_dir/bin/dmenu" "$home_dir/.local/bin/dmenu"
 	link_file "$repo_dir/bin/dmenu_run" "$home_dir/.local/bin/dmenu_run"
-	chmod +x "$repo_dir/bin/dwm-autostart" "$repo_dir/bin/dwm-status" "$repo_dir/bin/suckless-switch" "$repo_dir/bin/dmenu" "$repo_dir/bin/dmenu_run"
+	chmod +x "$repo_dir/bin/dwm-autostart" "$repo_dir/bin/dwm-status" "$repo_dir/bin/rofi-wifi" "$repo_dir/bin/dmenu" "$repo_dir/bin/dmenu_run"
 }
 
 case "${1:-deploy}" in

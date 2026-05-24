@@ -41,6 +41,10 @@
 #endif /* XINERAMA */
 #include <X11/Xft/Xft.h>
 
+#define ShapeBounding 0
+#define ShapeSet 0
+extern void XShapeCombineMask(Display *, Window, int, int, int, Pixmap, int);
+
 #include "drw.h"
 #include "util.h"
 
@@ -59,7 +63,7 @@
 
 /* enums */
 enum { CurNormal, CurResize, CurMove, CurLast }; /* cursor */
-enum { SchemeNorm, SchemeSel }; /* color schemes */
+enum { SchemeNorm, SchemeSel, SchemeStatus }; /* color schemes */
 enum { NetSupported, NetWMName, NetWMState, NetWMCheck,
        NetWMFullscreen, NetActiveWindow, NetWMWindowType,
        NetWMWindowTypeDialog, NetClientList, NetLast }; /* EWMH atoms */
@@ -170,12 +174,16 @@ static void focus(Client *c);
 static void focusin(XEvent *e);
 static void focusmon(const Arg *arg);
 static void focusstack(const Arg *arg);
+static void defaultgaps(const Arg *arg);
 static Atom getatomprop(Client *c, Atom prop);
 static int getrootptr(int *x, int *y);
 static long getstate(Window w);
 static int gettextprop(Window w, Atom atom, char *text, unsigned int size);
 static void grabbuttons(Client *c, int focused);
 static void grabkeys(void);
+static void incgaps(const Arg *arg);
+static void incigaps(const Arg *arg);
+static void incogaps(const Arg *arg);
 static void incnmaster(const Arg *arg);
 static void keypress(XEvent *e);
 static void killclient(const Arg *arg);
@@ -198,9 +206,11 @@ static void run(void);
 static void scan(void);
 static int sendevent(Client *c, Atom proto);
 static void sendmon(Client *c, Monitor *m);
+static void setclientshape(Client *c);
 static void setclientstate(Client *c, long state);
 static void setfocus(Client *c);
 static void setfullscreen(Client *c, int fullscreen);
+static void setgaps(int oh, int ov, int ih, int iv);
 static void setlayout(const Arg *arg);
 static void setmfact(const Arg *arg);
 static void setup(void);
@@ -213,6 +223,7 @@ static void tagmon(const Arg *arg);
 static void tile(Monitor *m);
 static void togglebar(const Arg *arg);
 static void togglefloating(const Arg *arg);
+static void togglegaps(const Arg *arg);
 static void toggletag(const Arg *arg);
 static void toggleview(const Arg *arg);
 static void unfocus(Client *c, int setfocus);
@@ -262,6 +273,8 @@ static void (*handler[LASTEvent]) (XEvent *) = {
 	[UnmapNotify] = unmapnotify
 };
 static Atom wmatom[WMLast], netatom[NetLast];
+static char **startup_argv;
+static int restart = 0;
 static int running = 1;
 static Cur *cursor[CurLast];
 static Clr **scheme;
@@ -272,6 +285,12 @@ static Window root, wmcheckwin;
 
 /* configuration, allows nested code to access above variables */
 #include "config.h"
+
+static int enablegaps = startgaps;
+static int gappihcur = gappih;
+static int gappivcur = gappiv;
+static int gappohcur = gappoh;
+static int gappovcur = gappov;
 
 /* compile-time check if all tags fit into an unsigned int bit array. */
 struct NumTags { char limitexceeded[LENGTH(tags) > 31 ? -1 : 1]; };
@@ -712,7 +731,7 @@ drawbar(Monitor *m)
 
 	/* draw status first so it can be overdrawn by tags later */
 	if (m == selmon) { /* status is only drawn on selected monitor */
-		drw_setscheme(drw, scheme[SchemeNorm]);
+		drw_setscheme(drw, scheme[SchemeStatus]);
 		tw = TEXTW(stext) - lrpad + 2; /* 2px right padding */
 		drw_text(drw, m->ww - tw, 0, tw, bh, 0, stext, 0);
 	}
@@ -864,6 +883,12 @@ focusstack(const Arg *arg)
 	}
 }
 
+void
+defaultgaps(const Arg *arg)
+{
+	setgaps(gappoh, gappov, gappih, gappiv);
+}
+
 Atom
 getatomprop(Client *c, Atom prop)
 {
@@ -968,6 +993,24 @@ grabkeys(void)
 					XGrabKey(dpy, code, keys[i].mod | modifiers[j], root,
 						True, GrabModeAsync, GrabModeAsync);
 	}
+}
+
+void
+incgaps(const Arg *arg)
+{
+	setgaps(gappohcur + arg->i, gappovcur + arg->i, gappihcur + arg->i, gappivcur + arg->i);
+}
+
+void
+incigaps(const Arg *arg)
+{
+	setgaps(gappohcur, gappovcur, gappihcur + arg->i, gappivcur + arg->i);
+}
+
+void
+incogaps(const Arg *arg)
+{
+	setgaps(gappohcur + arg->i, gappovcur + arg->i, gappihcur, gappivcur);
 }
 
 void
@@ -1251,6 +1294,8 @@ propertynotify(XEvent *e)
 void
 quit(const Arg *arg)
 {
+	if (arg)
+		restart = arg->i;
 	running = 0;
 }
 
@@ -1286,6 +1331,7 @@ resizeclient(Client *c, int x, int y, int w, int h)
 	c->oldh = c->h; c->h = wc.height = h;
 	wc.border_width = c->bw;
 	XConfigureWindow(dpy, c->win, CWX|CWY|CWWidth|CWHeight|CWBorderWidth, &wc);
+	setclientshape(c);
 	configure(c);
 	XSync(dpy, False);
 }
@@ -1427,6 +1473,36 @@ sendmon(Client *c, Monitor *m)
 }
 
 void
+setclientshape(Client *c)
+{
+	GC gc;
+	Pixmap mask;
+	unsigned int radius, diameter;
+
+	if (!cornerradius || c->isfullscreen) {
+		XShapeCombineMask(dpy, c->win, ShapeBounding, 0, 0, None, ShapeSet);
+		return;
+	}
+
+	radius = MIN(cornerradius, MIN(c->w, c->h) / 2);
+	diameter = 2 * radius;
+	mask = XCreatePixmap(dpy, c->win, c->w, c->h, 1);
+	gc = XCreateGC(dpy, mask, 0, NULL);
+	XSetForeground(dpy, gc, 0);
+	XFillRectangle(dpy, mask, gc, 0, 0, c->w, c->h);
+	XSetForeground(dpy, gc, 1);
+	XFillRectangle(dpy, mask, gc, radius, 0, c->w - diameter, c->h);
+	XFillRectangle(dpy, mask, gc, 0, radius, c->w, c->h - diameter);
+	XFillArc(dpy, mask, gc, 0, 0, diameter, diameter, 90 * 64, 90 * 64);
+	XFillArc(dpy, mask, gc, c->w - diameter, 0, diameter, diameter, 0, 90 * 64);
+	XFillArc(dpy, mask, gc, 0, c->h - diameter, diameter, diameter, 180 * 64, 90 * 64);
+	XFillArc(dpy, mask, gc, c->w - diameter, c->h - diameter, diameter, diameter, 270 * 64, 90 * 64);
+	XShapeCombineMask(dpy, c->win, ShapeBounding, 0, 0, mask, ShapeSet);
+	XFreeGC(dpy, gc);
+	XFreePixmap(dpy, mask);
+}
+
+void
 setclientstate(Client *c, long state)
 {
 	long data[] = { state, None };
@@ -1498,6 +1574,16 @@ setfullscreen(Client *c, int fullscreen)
 		resizeclient(c, c->x, c->y, c->w, c->h);
 		arrange(c->mon);
 	}
+}
+
+void
+setgaps(int oh, int ov, int ih, int iv)
+{
+	gappohcur = MAX(oh, 0);
+	gappovcur = MAX(ov, 0);
+	gappihcur = MAX(ih, 0);
+	gappivcur = MAX(iv, 0);
+	arrange(selmon);
 }
 
 void
@@ -1673,28 +1759,43 @@ tagmon(const Arg *arg)
 void
 tile(Monitor *m)
 {
-	unsigned int i, n, h, mw, my, ty;
+	unsigned int i, n, h, mw, mx, my, sx, sy, sw, th, oh, ov, ih, iv;
 	Client *c;
 
 	for (n = 0, c = nexttiled(m->clients); c; c = nexttiled(c->next), n++);
 	if (n == 0)
 		return;
 
-	if (n > m->nmaster)
-		mw = m->nmaster ? m->ww * m->mfact : 0;
-	else
-		mw = m->ww;
-	for (i = my = ty = 0, c = nexttiled(m->clients); c; c = nexttiled(c->next), i++)
+	oh = enablegaps ? gappohcur : 0;
+	ov = enablegaps ? gappovcur : 0;
+	ih = enablegaps ? gappihcur : 0;
+	iv = enablegaps ? gappivcur : 0;
+	if (smartgaps && n == 1)
+		oh = ov = 0;
+
+	mx = m->wx + ov;
+	my = m->wy + oh;
+	mw = m->ww - 2 * ov;
+	th = m->wh - 2 * oh;
+	sx = mx;
+	sy = my;
+	sw = mw;
+
+	if (n > m->nmaster && m->nmaster) {
+		mw = (mw - iv) * m->mfact;
+		sx = mx + mw + iv;
+		sw = m->ww - 2 * ov - mw - iv;
+	}
+
+	for (i = 0, c = nexttiled(m->clients); c; c = nexttiled(c->next), i++)
 		if (i < m->nmaster) {
-			h = (m->wh - my) / (MIN(n, m->nmaster) - i);
-			resize(c, m->wx, m->wy + my, mw - (2*c->bw), h - (2*c->bw), 0);
-			if (my + HEIGHT(c) < m->wh)
-				my += HEIGHT(c);
+			h = (th - (my - (m->wy + oh)) - ih * (MIN(n, m->nmaster) - i - 1)) / (MIN(n, m->nmaster) - i);
+			resize(c, mx, my, mw - (2*c->bw), h - (2*c->bw), 0);
+			my += HEIGHT(c) + ih;
 		} else {
-			h = (m->wh - ty) / (n - i);
-			resize(c, m->wx + mw, m->wy + ty, m->ww - mw - (2*c->bw), h - (2*c->bw), 0);
-			if (ty + HEIGHT(c) < m->wh)
-				ty += HEIGHT(c);
+			h = (th - (sy - (m->wy + oh)) - ih * (n - i - 1)) / (n - i);
+			resize(c, sx, sy, sw - (2*c->bw), h - (2*c->bw), 0);
+			sy += HEIGHT(c) + ih;
 		}
 }
 
@@ -1718,6 +1819,13 @@ togglefloating(const Arg *arg)
 	if (selmon->sel->isfloating)
 		resize(selmon->sel, selmon->sel->x, selmon->sel->y,
 			selmon->sel->w, selmon->sel->h, 0);
+	arrange(selmon);
+}
+
+void
+togglegaps(const Arg *arg)
+{
+	enablegaps = !enablegaps;
 	arrange(selmon);
 }
 
@@ -2129,6 +2237,7 @@ zoom(const Arg *arg)
 int
 main(int argc, char *argv[])
 {
+	startup_argv = argv;
 	if (argc == 2 && !strcmp("-v", argv[1]))
 		die("dwm-"VERSION);
 	else if (argc != 1)
@@ -2147,5 +2256,7 @@ main(int argc, char *argv[])
 	run();
 	cleanup();
 	XCloseDisplay(dpy);
+	if (restart)
+		execvp(startup_argv[0], startup_argv);
 	return EXIT_SUCCESS;
 }

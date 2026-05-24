@@ -7,17 +7,22 @@ while :; do
 		[ -d "$bat" ] || continue
 		capacity="$(cat "$bat/capacity" 2>/dev/null || true)"
 		status="$(cat "$bat/status" 2>/dev/null || true)"
-		[ -n "$capacity" ] && battery="bat ${capacity}% ${status}"
+		case "$status" in
+			Charging) bat_icon="󰂄" ;;
+			Full) bat_icon="󰁹" ;;
+			*) bat_icon="󰁹" ;;
+		esac
+		[ -n "$capacity" ] && battery="${bat_icon} ${capacity}%"
 		break
 	done
 
 	wifi="$(iwgetid -r 2>/dev/null || true)"
-	[ -n "$wifi" ] && wifi="wifi ${wifi}" || wifi="wifi down"
+	[ -n "$wifi" ] && wifi="󰖩 ${wifi}" || wifi="󰖪 down"
 
 	volume="$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null | awk '{print int($2 * 100) "%"}' || true)"
-	[ -n "$volume" ] && volume="vol ${volume}" || volume="vol n/a"
+	[ -n "$volume" ] && volume="󰕾 ${volume}" || volume="󰖁 n/a"
 
-	clock="$(date '+%a %d %b %H:%M')"
-	xsetroot -name "$wifi | $volume | $battery | $clock"
+	clock="$(date '+󰥔 %a %d %b  %H:%M')"
+	xsetroot -name "  $wifi  ·  $volume  ·  $battery  ·  $clock  "
 	sleep 15
 done
