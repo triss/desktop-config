@@ -45,7 +45,8 @@ Codex should make changes in this repository first and deploy only through `./sc
 - `Super+0`: toggle gaps
 - `Super+Shift+0`: reset gaps
 - `Super+Enter`: zoom focused window to master
-- `Super+\``: tiled layout
+- `Super+\``: deck layout
+- `Super+t`: tiled layout
 - `Super+f`: monocle layout
 - `Super+Shift+f`: floating layout
 - `Super+r`: restart dwm
@@ -66,6 +67,7 @@ Media keys are also handled directly by `dwm`:
 This dwm build includes:
 
 - Catppuccin Mocha colors for the bar, status area, and dmenu
+- Deck as the default layout
 - Vanity-style gaps with smart outer gaps for a single tiled window
 - Rounded client corners using the X Shape extension
 - Native media key handling

@@ -162,6 +162,7 @@ static void configure(Client *c);
 static void configurenotify(XEvent *e);
 static void configurerequest(XEvent *e);
 static Monitor *createmon(void);
+static void deck(Monitor *m);
 static void destroynotify(XEvent *e);
 static void detach(Client *c);
 static void detachstack(Client *c);
@@ -667,6 +668,47 @@ createmon(void)
 	m->lt[1] = &layouts[1 % LENGTH(layouts)];
 	strncpy(m->ltsymbol, layouts[0].symbol, sizeof m->ltsymbol);
 	return m;
+}
+
+void
+deck(Monitor *m)
+{
+	unsigned int i, n, h, mw, mx, my, sx, sy, sw, th, oh, ov, ih, iv;
+	Client *c;
+
+	for (n = 0, c = nexttiled(m->clients); c; c = nexttiled(c->next), n++);
+	if (n == 0)
+		return;
+
+	oh = enablegaps ? gappohcur : 0;
+	ov = enablegaps ? gappovcur : 0;
+	ih = enablegaps ? gappihcur : 0;
+	iv = enablegaps ? gappivcur : 0;
+	if (smartgaps && n == 1)
+		oh = ov = 0;
+
+	mx = m->wx + ov;
+	my = m->wy + oh;
+	mw = m->ww - 2 * ov;
+	th = m->wh - 2 * oh;
+	sx = mx;
+	sy = my;
+	sw = mw;
+
+	if (n > m->nmaster && m->nmaster) {
+		mw = (mw - iv) * m->mfact;
+		sx = mx + mw + iv;
+		sw = m->ww - 2 * ov - mw - iv;
+	}
+
+	for (i = 0, c = nexttiled(m->clients); c; c = nexttiled(c->next), i++)
+		if (i < m->nmaster) {
+			h = (th - (my - (m->wy + oh)) - ih * (MIN(n, m->nmaster) - i - 1)) / (MIN(n, m->nmaster) - i);
+			resize(c, mx, my, mw - (2*c->bw), h - (2*c->bw), 0);
+			my += HEIGHT(c) + ih;
+		} else {
+			resize(c, sx, sy, sw - (2*c->bw), th - (2*c->bw), 0);
+		}
 }
 
 void

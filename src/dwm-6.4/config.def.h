@@ -55,9 +55,10 @@ static const int gappov      = 10;   /* vertical outer gap between windows and s
 
 static const Layout layouts[] = {
 	/* symbol     arrange function */
-	{ "[]=",      tile },    /* first entry is default */
-	{ "><>",      NULL },    /* no layout function means floating behavior */
+	{ "[D]",      deck },    /* first entry is default */
+	{ "[]=",      tile },
 	{ "[M]",      monocle },
+	{ "><>",      NULL },    /* no layout function means floating behavior */
 };
 
 /* key definitions */
@@ -101,8 +102,9 @@ static const Key keys[] = {
 	{ MODKEY|ShiftMask,             XK_0,      defaultgaps,    {0} },
 	{ MODKEY,                       XK_Return, zoom,           {0} },
 	{ MODKEY,                       XK_grave,  setlayout,      {.v = &layouts[0]} },
+	{ MODKEY,                       XK_t,      setlayout,      {.v = &layouts[1]} },
 	{ MODKEY,                       XK_f,      setlayout,      {.v = &layouts[2]} },
-	{ MODKEY|ShiftMask,             XK_f,      setlayout,      {.v = &layouts[1]} },
+	{ MODKEY|ShiftMask,             XK_f,      setlayout,      {.v = &layouts[3]} },
 	{ MODKEY,                       XK_r,      quit,           {.i = 1 } },
 	{ MODKEY|ShiftMask,             XK_q,      killclient,     {0} },
 	TAGKEYS(                        XK_1,                      0)
