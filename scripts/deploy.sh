@@ -140,6 +140,7 @@ case "${1:-deploy}" in
 		install_neovim_latest
 		build_local
 		deploy_links
+		install_udev_rules
 		;;
 	*)
 		printf 'usage: %s [deps|nvim|build|links|udev|deploy]\n' "$0" >&2
