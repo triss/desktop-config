@@ -27,7 +27,7 @@ start_bg() {
 		# #181825 mantle
 		# #1e1e2e base
 		# #313244 surface0
-		xsetroot -solid '#11111b' || printf 'xsetroot background setup failed\n' >&2
+		xsetroot -solid '#000000' || printf 'xsetroot background setup failed\n' >&2
 	else
 		printf 'missing command: xsetroot\n' >&2
 	fi
