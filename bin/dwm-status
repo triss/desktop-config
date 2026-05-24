@@ -2,19 +2,32 @@
 set -eu
 
 reset='^r^'
+
+# Catppuccin Mocha palette
+crust='#11111b'
+mantle='#181825'
+base='#1e1e2e'
+surface0='#313244'
+text='#cdd6f4'
+lavender='#b4befe'
+mauve='#cba6f7'
+green='#a6e3a1'
+peach='#fab387'
+
+# dwm color slots used by the status bar parser
 fg_crust='^f0^'
 fg_mantle='^f1^'
 fg_base='^f2^'
 fg_surface0='^f3^'
-bg_crust='^b0^'
-bg_mantle='^b1^'
-bg_base='^b2^'
-bg_surface0='^b3^'
 fg_text='^f4^'
 fg_lavender='^f5^'
 fg_mauve='^f6^'
 fg_green='^f7^'
 fg_peach='^f8^'
+bg_crust='^b0^'
+bg_mantle='^b1^'
+bg_base='^b2^'
+bg_surface0='^b3^'
 
 while :; do
 	battery="󰁹 n/a"
