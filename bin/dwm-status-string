@@ -77,6 +77,7 @@ clock_icon='󰥔'
 clock="$(date '+%a %d %b %H:%M')"
 
 status="$reset"
+status="$status$(separator "$bg_lavender" "$bg_crust")"
 status="$status$(beautify_cell "$bg_crust" "$fg_text" "$wifi_icon" "$wifi_label")"
 status="$status$(separator "$bg_crust" "$fg_lavender")"
 status="$status$(beautify_cell "$bg_lavender" "$fg_crust" "$volume_icon" "$volume_label")"
