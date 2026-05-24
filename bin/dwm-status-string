@@ -27,9 +27,9 @@ beautify_cell() {
 }
 
 separator() {
-	bg="$1"
-	fg="$2"
-	printf '%s%s' "$bg" "$fg"
+	current_bg="$1"
+	next_bg="$2"
+	printf '%s%s' "$current_bg" "$next_bg"
 }
 
 battery_label="n/a"
