@@ -1,0 +1,55 @@
+#!/bin/sh
+set -eu
+
+if ! command -v aseqdump >/dev/null 2>&1; then
+	printf 'missing command: aseqdump\n' >&2
+	exit 127
+fi
+
+if [ $# -lt 1 ]; then
+	printf 'usage: %s PORT [EXCLUDE_REGEX]\n' "$0" >&2
+	exit 2
+fi
+
+port="$1"
+exclude="${2:-}"
+
+awk_script='
+BEGIN {
+	esc = sprintf("%c", 27)
+	crust = esc "[38;2;17;17;27m"
+	text = esc "[38;2;205;214;244m"
+	lavender = esc "[38;2;180;190;254m"
+	blue = esc "[38;2;137;180;250m"
+	sky = esc "[38;2;137;220;235m"
+	teal = esc "[38;2;148;226;213m"
+	green = esc "[38;2;166;227;161m"
+	yellow = esc "[38;2;249;226;175m"
+	peach = esc "[38;2;250;179;135m"
+	pink = esc "[38;2;245;194;231m"
+	red = esc "[38;2;243;139;168m"
+	reset = esc "[0m"
+}
+exclude && $0 ~ exclude { next }
+/Note [oO]n/              {print green $0 reset; fflush(); next}
+/Note [oO]ff/             {print red $0 reset; fflush(); next}
+/Control [cC]hange/       {print blue $0 reset; fflush(); next}
+/Program [cC]hange/       {print lavender $0 reset; fflush(); next}
+/Pitch[[:space:]]*[bB]end/{print peach $0 reset; fflush(); next}
+/Poly[[:space:]]+aftertouch|Polyphonic[[:space:]]+aftertouch/ {print teal $0 reset; fflush(); next}
+/Channel[[:space:]]+aftertouch|Channel[[:space:]]+pressure/ {print pink $0 reset; fflush(); next}
+/Song[[:space:]]+position[[:space:]]+pointer/ {print sky $0 reset; fflush(); next}
+/Song[[:space:]]+select/  {print sky $0 reset; fflush(); next}
+/Tune[[:space:]]+request/  {print yellow $0 reset; fflush(); next}
+/Clock|Timing[[:space:]]+clock/ {print yellow $0 reset; fflush(); next}
+/Start/                    {print green $0 reset; fflush(); next}
+/Continue/                 {print blue $0 reset; fflush(); next}
+/Stop/                     {print red $0 reset; fflush(); next}
+/Active[[:space:]]+Sensing/ {print text $0 reset; fflush(); next}
+/Reset/                    {print crust $0 reset; fflush(); next}
+/System[[:space:]]+exclusive|Sysex/ {print lavender $0 reset; fflush(); next}
+/System[[:space:]]+common/ {print sky $0 reset; fflush(); next}
+{print text $0 reset; fflush()}
+'
+
+aseqdump -p "$port" | awk -v exclude="$exclude" "$awk_script"

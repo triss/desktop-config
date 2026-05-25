@@ -101,6 +101,34 @@ The deck layout keeps the master area visible and stacks non-master windows on t
 `bin/rofi-wifi` uses `nmcli` and `rofi` to list nearby wifi networks, connect to saved networks, and prompt for a password when needed.
 It opens from NetworkManager's cached scan results for speed and includes a `refresh scan` option for a full rescan.
 
+## MIDI Monitor
+
+`bin/aseqdump-color` colorizes `aseqdump` output by event type using the same Catppuccin-style palette as the rest of the setup:
+
+- `Control change`: cyan
+- `Note on`: green
+- `Note off`: red
+- `Clock`: yellow
+- `Program change`: lavender
+- `Pitch bend`: peach
+- `Poly aftertouch`: teal
+- `Channel aftertouch`: pink
+- `System exclusive`: lavender
+- `Song position pointer` and `Song select`: sky
+- `Start`: green
+- `Continue`: blue
+- `Stop`: red
+- `Reset`: crust
+- `Active Sensing`: text
+
+Example:
+
+```sh
+aseqdump-color -p 20:0
+```
+
+`bin/aseqdump-rofi` opens a `rofi` picker for MIDI inputs, then launches `st` running `aseqdump-color` for the selected port.
+
 ## Neovim
 
 `scripts/deploy.sh nvim` installs the latest upstream stable Neovim release from the official Linux tarball and links it into the user `PATH`.

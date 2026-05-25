@@ -131,12 +131,14 @@ deploy_links() {
 	link_file "$repo_dir/bin/dwm-status-string" "$home_dir/.local/bin/dwm-status-string"
 	link_file "$repo_dir/bin/dwm-status" "$home_dir/.local/bin/dwm-status"
 	link_file "$repo_dir/bin/rofi-wifi" "$home_dir/.local/bin/rofi-wifi"
+	link_file "$repo_dir/bin/aseqdump-color" "$home_dir/.local/bin/aseqdump-color"
+	link_file "$repo_dir/bin/aseqdump-rofi" "$home_dir/.local/bin/aseqdump-rofi"
 	link_file "$repo_dir/bin/dmenu" "$home_dir/.local/bin/dmenu"
 	link_file "$repo_dir/bin/dmenu_run" "$home_dir/.local/bin/dmenu_run"
 	link_file "$repo_dir/bin/jack_start.sh" "$home_dir/.local/bin/jack_start.sh"
 	link_file "$repo_dir/bin/jack_stop.sh" "$home_dir/.local/bin/jack_stop.sh"
 	link_file "$repo_dir/bin/jack_restart.sh" "$home_dir/.local/bin/jack_restart.sh"
-	chmod +x "$repo_dir/bin/dwm-autostart" "$repo_dir/bin/restart-session" "$repo_dir/bin/dwm-status-string" "$repo_dir/bin/dwm-status" "$repo_dir/bin/rofi-wifi" "$repo_dir/bin/dmenu" "$repo_dir/bin/dmenu_run" "$repo_dir/bin/jack_start.sh" "$repo_dir/bin/jack_stop.sh" "$repo_dir/bin/jack_restart.sh"
+	chmod +x "$repo_dir/bin/dwm-autostart" "$repo_dir/bin/restart-session" "$repo_dir/bin/dwm-status-string" "$repo_dir/bin/dwm-status" "$repo_dir/bin/rofi-wifi" "$repo_dir/bin/aseqdump-color" "$repo_dir/bin/aseqdump-rofi" "$repo_dir/bin/dmenu" "$repo_dir/bin/dmenu_run" "$repo_dir/bin/jack_start.sh" "$repo_dir/bin/jack_stop.sh" "$repo_dir/bin/jack_restart.sh"
 }
 
 install_udev_rules() {
