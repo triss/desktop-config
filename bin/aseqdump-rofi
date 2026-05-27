@@ -15,8 +15,7 @@ need aseqdump-color
 
 selection="$(
 	aseqdump -l |
-		tail -n +2 |
-		rofi -dmenu -i -p "MIDI Input"
+	rofi -dmenu -i -p "Dump which MIDI Input?"
 )"
 
 [ -n "$selection" ] || exit 0

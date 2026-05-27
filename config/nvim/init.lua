@@ -150,6 +150,20 @@ vim.o.breakindent = true
 -- Save undo history
 vim.o.undofile = true
 
+-- Show the current file in the terminal/window title.
+vim.o.title = true
+local function update_title()
+  local name = vim.api.nvim_buf_get_name(0)
+  local path = name == '' and '[No Name]' or vim.fn.fnamemodify(name, ':~:.')
+  vim.o.titlestring = 'nvim ' .. path
+end
+vim.api.nvim_create_autocmd({ 'BufEnter', 'BufFilePost', 'DirChanged', 'FocusGained' }, {
+  desc = 'Keep the terminal title in sync with the current file',
+  group = vim.api.nvim_create_augroup('nvim-title', { clear = true }),
+  callback = update_title,
+})
+update_title()
+
 -- Case-insensitive searching UNLESS \C or one or more capital letters in the search term
 vim.o.ignorecase = true
 vim.o.smartcase = true

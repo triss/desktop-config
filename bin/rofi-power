@@ -1,0 +1,29 @@
+#!/bin/sh
+set -eu
+
+choice="$(
+	printf '%s\n' \
+		'Lock' \
+		'Log out' \
+		'Reboot' \
+		'Suspend' |
+		rofi -dmenu -i -p power
+)" || exit 0
+
+case "$choice" in
+	Lock)
+		if command -v slock >/dev/null 2>&1; then
+			exec slock
+		fi
+		exec loginctl lock-session
+		;;
+	'Log out')
+		pkill -x dwm
+		;;
+	Reboot)
+		systemctl reboot
+		;;
+	Suspend)
+		systemctl suspend
+		;;
+esac

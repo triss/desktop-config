@@ -48,7 +48,7 @@ Codex should make changes in this repository first and deploy only through `./sc
 - `Super+d`: deck layout
 - `Super+f`: monocle layout
 - `Super+Shift+f`: floating layout
-- `Super+r`: restart the session
+- `Super+r`: restart dwm
 - `Super+Shift+q`: close focused window
 - `Super+1..9`: view tag
 - `Super+Ctrl+1..9`: toggle tag view
@@ -60,6 +60,7 @@ Media keys are also handled directly by `dwm`:
 - Audio mute, volume down, volume up
 - Screen brightness down, screen brightness up
 - Keyboard backlight down, keyboard backlight up
+- MacBook power button: rofi menu for Lock, Log out, Reboot, Suspend
 
 ## Session Startup
 
@@ -88,7 +89,8 @@ This dwm build includes:
 - Rounded client corners using the X Shape extension
 - Native media key handling
 - Native `Super+w` wifi picker integration
-- Native `Super+r` session restart
+- Native `Super+r` dwm restart
+- Native MacBook power-button rofi menu
 
 The deck layout keeps the master area visible and stacks non-master windows on the right as a single deck.
 
@@ -100,6 +102,16 @@ The deck layout keeps the master area visible and stacks non-master windows on t
 
 `bin/rofi-wifi` uses `nmcli` and `rofi` to list nearby wifi networks, connect to saved networks, and prompt for a password when needed.
 It opens from NetworkManager's cached scan results for speed and includes a `refresh scan` option for a full rescan.
+
+## Audio Files
+
+`bin/random_wavs.sh` prints a random subset of `.wav` files under a directory.
+
+Example:
+
+```sh
+random_wavs.sh 5 ~/Music
+```
 
 ## MIDI Monitor
 
@@ -133,6 +145,7 @@ aseqdump-color -p 20:0
 
 `scripts/deploy.sh nvim` installs the latest upstream stable Neovim release from the official Linux tarball and links it into the user `PATH`.
 `scripts/deploy.sh links` also installs the Bash prompt theme snippet under `~/.config/suckless/bash/theme.sh`, the `ls` color config under `~/.config/suckless/dircolors`, and appends a guarded source block to `~/.bashrc`.
+The Bash prompt also updates the `st` window title to `user@host: path`, which makes rofi's window picker show the current directory.
 
 The Neovim config uses `xclip` or `xsel` for X selections:
 

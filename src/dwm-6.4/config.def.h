@@ -76,6 +76,7 @@ static const Layout layouts[] = {
 static const char *dmenucmd[] = { "dmenu_run", "-fn", dmenufont, "-nb", col_crust, "-nf", col_text, "-sb", col_mauve, "-sf", col_crust, NULL };
 static const char *termcmd[]  = { "st", NULL };
 static const char *roficmd[]       = { "rofi", "-show", "combi", NULL };
+static const char *powercmd[]      = { "/home/tris/.local/bin/rofi-power", NULL };
 
 static const Key keys[] = {
 	/* modifier                     key        function        argument */
@@ -86,6 +87,8 @@ static const Key keys[] = {
 	{ 0,                            XF86XK_MonBrightnessUp,   spawn,          SHCMD("brightnessctl -q -c backlight set +5%") },
 	{ 0,                            XF86XK_KbdBrightnessDown, spawn,          SHCMD("brightnessctl -q -c leds -d '*kbd_backlight' set 10%-") },
 	{ 0,                            XF86XK_KbdBrightnessUp,   spawn,          SHCMD("brightnessctl -q -c leds -d '*kbd_backlight' set +10%") },
+	{ 0,                            XF86XK_PowerOff,          spawn,          {.v = powercmd } },
+	{ 0,                            XF86XK_PowerDown,         spawn,          {.v = powercmd } },
 	{ MODKEY,                       XK_space,  spawn,          {.v = roficmd } },
 	{ MODKEY,                       XK_w,      spawn,          SHCMD("$HOME/.local/bin/rofi-wifi") },
 	{ MODKEY,                       XK_j,      focusstack,     {.i = +1 } },
