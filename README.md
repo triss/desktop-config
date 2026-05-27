@@ -27,11 +27,13 @@ Optional script targets:
 ./scripts/deploy.sh build
 ./scripts/deploy.sh links
 ./scripts/deploy.sh udev
+./scripts/deploy.sh logind
 ```
 
-The deploy script builds `st` and `dwm` into `~/.local/bin`, installs the latest upstream stable Neovim tarball into `~/.local/opt`, links the live config files and helper scripts back to this repository, and installs the backlight udev rule.
+The deploy script builds `st` and `dwm` into `~/.local/bin`, installs the latest upstream stable Neovim tarball into `~/.local/opt`, links the live config files and helper scripts back to this repository, installs the backlight udev rule, and installs the logind power-key override.
 It links `nvim` into both `~/.local/bin` and `~/bin`, and links `config/nvim` to `~/.config/nvim`.
 The `udev` target installs only the backlight permission rule into `/etc/udev/rules.d/` and needs admin privileges.
+The `logind` target installs only the power-key override into `/etc/systemd/logind.conf.d/` and reloads `systemd-logind`.
 
 ### Codex deployment
 
@@ -61,6 +63,8 @@ Media keys are also handled directly by `dwm`:
 - Screen brightness down, screen brightness up
 - Keyboard backlight down, keyboard backlight up
 - MacBook power button: rofi menu for Lock, Log out, Reboot, Suspend
+
+The power-button binding needs `config/logind/90-suckless-power-key.conf` installed so `systemd-logind` ignores the hardware power key instead of shutting the machine down before dwm sees it.
 
 ## Session Startup
 

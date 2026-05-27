@@ -157,6 +157,22 @@ install_udev_rules() {
 	fi
 }
 
+install_logind_config() {
+	if [ "${1:-}" = "--dry-run" ]; then
+		printf 'install: %s -> %s\n' "$repo_dir/config/logind/90-suckless-power-key.conf" "/etc/systemd/logind.conf.d/90-suckless-power-key.conf"
+		return 0
+	fi
+
+	if command -v install >/dev/null 2>&1; then
+		sudo install -d -m 755 /etc/systemd/logind.conf.d
+		sudo install -m 644 "$repo_dir/config/logind/90-suckless-power-key.conf" /etc/systemd/logind.conf.d/90-suckless-power-key.conf
+		sudo systemctl reload systemd-logind.service || printf 'logind config installed; reboot or reload systemd-logind for it to take effect\n' >&2
+	else
+		printf 'missing command: install\n' >&2
+		return 1
+	fi
+}
+
 case "${1:-deploy}" in
 	deps)
 		install_deps
@@ -173,15 +189,19 @@ case "${1:-deploy}" in
 	udev)
 		install_udev_rules
 		;;
+	logind)
+		install_logind_config
+		;;
 	deploy)
 		install_deps
 		install_neovim_latest
 		build_local
 		deploy_links
 		install_udev_rules
+		install_logind_config
 		;;
 	*)
-		printf 'usage: %s [deps|nvim|build|links|udev|deploy]\n' "$0" >&2
+		printf 'usage: %s [deps|nvim|build|links|udev|logind|deploy]\n' "$0" >&2
 		exit 2
 		;;
 esac
