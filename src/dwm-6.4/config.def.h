@@ -90,6 +90,7 @@ static const Key keys[] = {
 	{ 0,                            XF86XK_PowerOff,          spawn,          {.v = powercmd } },
 	{ 0,                            XF86XK_PowerDown,         spawn,          {.v = powercmd } },
 	{ MODKEY,                       XK_space,  spawn,          {.v = roficmd } },
+	{ MODKEY,                       XK_t,      spawn,          {.v = termcmd } },
 	{ MODKEY,                       XK_w,      spawn,          SHCMD("$HOME/.local/bin/rofi-wifi") },
 	{ MODKEY,                       XK_j,      focusstack,     {.i = +1 } },
 	{ MODKEY,                       XK_k,      focusstack,     {.i = -1 } },

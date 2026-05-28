@@ -42,6 +42,7 @@ Codex should make changes in this repository first and deploy only through `./sc
 ## Active dwm Bindings
 
 - `Super+Space`: rofi combi
+- `Super+t`: launch st
 - `Super+w`: wifi network picker
 - `Super+j/k`: focus next/previous window
 - `Super+h/l`: resize master area
