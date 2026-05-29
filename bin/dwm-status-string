@@ -47,6 +47,7 @@ separator() {
 battery_label="n/a"
 battery_icon='󰁹'
 battery_bg="$bg_mantle"
+battery_bg_fg="$fg_mantle"
 battery_fg="$fg_green"
 for bat in /sys/class/power_supply/BAT*; do
 	[ -d "$bat" ] || continue
@@ -61,16 +62,19 @@ for bat in /sys/class/power_supply/BAT*; do
 		Charging)
 			battery_icon='󰂄'
 			battery_bg="$bg_green"
+			battery_bg_fg="$fg_green"
 			battery_fg="$fg_crust"
 			;;
 		Full)
 			battery_icon='󰁹'
 			battery_bg="$bg_mantle"
+			battery_bg_fg="$fg_mantle"
 			battery_fg="$fg_green"
 			;;
 		*)
 			battery_icon='󰁹'
 			battery_bg="$bg_mantle"
+			battery_bg_fg="$fg_mantle"
 			battery_fg="$fg_green"
 			;;
 	esac
@@ -194,15 +198,15 @@ status="$status$(separator "$bg_mauve" "$fg_crust")"
 status="$status$(beautify_cell "$bg_crust" "$fg_text" "$wifi_icon" "$wifi_label")"
 status="$status$(separator "$bg_crust" "$fg_lavender")"
 status="$status$(beautify_cell "$bg_lavender" "$fg_crust" "$cpu_icon" "$cpu_label")"
-status="$status$(separator "$bg_lavender" "$fg_green")"
+status="$status$(separator "$bg_lavender" "$fg_mantle")"
 status="$status$(beautify_cell "$bg_mantle" "$fg_green" "$mem_icon" "$mem_label")"
 status="$status$(separator "$bg_mantle" "$fg_peach")"
 status="$status$(beautify_cell "$bg_peach" "$fg_mantle" "$temp_icon" "$temp_label")"
-status="$status$(separator "$bg_peach" "$fg_text")"
+status="$status$(separator "$bg_peach" "$fg_surface0")"
 status="$status$(beautify_cell "$bg_surface0" "$fg_text" "$volume_icon" "$volume_label")"
-status="$status$(separator "$bg_surface0" "$battery_fg")"
+status="$status$(separator "$bg_surface0" "$battery_bg_fg")"
 status="$status$(beautify_cell "$battery_bg" "$battery_fg" "$battery_icon" "$battery_label")"
-status="$status$(separator "$battery_bg" "$fg_mantle")"
+status="$status$(separator "$battery_bg" "$fg_peach")"
 status="$status$(beautify_cell "$bg_peach" "$fg_mantle" "$clock_icon" "$clock")"
 status="$status$reset"
 
