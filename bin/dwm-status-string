@@ -2,6 +2,10 @@
 set -eu
 
 reset='^r^'
+state_dir="${XDG_RUNTIME_DIR:-/tmp}"
+[ -w "$state_dir" ] || state_dir=/tmp
+uid="$(id -u 2>/dev/null || echo 0)"
+cpu_state_file="$state_dir/dwm-status-cpu-$uid"
 
 # dwm color slots used by the status bar parser
 fg_crust='^f0^'
@@ -41,35 +45,141 @@ separator() {
 #   ◀ ❮ ← ⟵ ⟸ ⟵
 
 battery_label="n/a"
+battery_icon='󰁹'
 battery_bg="$bg_mantle"
+battery_fg="$fg_green"
 for bat in /sys/class/power_supply/BAT*; do
 	[ -d "$bat" ] || continue
+	charge_now="$(cat "$bat/charge_now" 2>/dev/null || true)"
+	charge_full="$(cat "$bat/charge_full" 2>/dev/null || true)"
 	capacity="$(cat "$bat/capacity" 2>/dev/null || true)"
 	status="$(cat "$bat/status" 2>/dev/null || true)"
+	if [ -n "$charge_now" ] && [ -n "$charge_full" ] && [ "$charge_full" -gt 0 ] 2>/dev/null; then
+		capacity="$(( (charge_now * 100 + charge_full - 1) / charge_full ))"
+	fi
 	case "$status" in
 		Charging)
-			bat_icon="󰂄"
-			battery_bg="$bg_mantle"
+			battery_icon='󰂄'
+			battery_bg="$bg_green"
+			battery_fg="$fg_crust"
 			;;
 		Full)
-			bat_icon="󰁹"
+			battery_icon='󰁹'
 			battery_bg="$bg_mantle"
+			battery_fg="$fg_green"
 			;;
 		*)
-			bat_icon="󰁹"
+			battery_icon='󰁹'
 			battery_bg="$bg_mantle"
+			battery_fg="$fg_green"
 			;;
 	esac
 	[ -n "$capacity" ] && battery_label="${capacity}%"
 	break
 done
-battery_icon='󰁹'
-[ "$battery_bg" = "$bg_mantle" ] && battery_icon='󰂄'
+
+cpu_percent() {
+	set -- $(awk '/^cpu / {print $2, $3, $4, $5, $6, $7, $8, $9, $10, $11}' /proc/stat)
+	user="$1"
+	nice="$2"
+	system="$3"
+	idle="$4"
+	iowait="$5"
+	irq="$6"
+	softirq="$7"
+	steal="$8"
+	guest="$9"
+	guest_nice="${10:-0}"
+
+	total=$((user + nice + system + idle + iowait + irq + softirq + steal + guest + guest_nice))
+	idle_total=$((idle + iowait))
+
+	if [ -r "$cpu_state_file" ]; then
+		set -- $(cat "$cpu_state_file" 2>/dev/null || true)
+		prev_total="${1:-0}"
+		prev_idle="${2:-0}"
+	else
+		prev_total=0
+		prev_idle=0
+	fi
+
+	printf '%s %s' "$total" "$idle_total" > "$cpu_state_file"
+
+	if [ "$prev_total" -eq 0 ] || [ "$total" -le "$prev_total" ] || [ "$idle_total" -lt "$prev_idle" ]; then
+		printf '0'
+		return
+	fi
+
+	delta_total=$((total - prev_total))
+	delta_idle=$((idle_total - prev_idle))
+	printf '%s' "$(( (100 * (delta_total - delta_idle) + delta_total / 2) / delta_total ))"
+}
+
+mem_percent() {
+	awk '
+		/^MemTotal:/ { total = $2 }
+		/^MemAvailable:/ { avail = $2 }
+		END {
+			if (total > 0 && avail >= 0) {
+				used = total - avail
+				printf "%d", (used * 100 + total / 2) / total
+			} else {
+				printf "0"
+			}
+		}
+	' /proc/meminfo
+}
+
+temp_celsius() {
+	for zone in /sys/class/thermal/thermal_zone*; do
+		[ -d "$zone" ] || continue
+		type="$(cat "$zone/type" 2>/dev/null || true)"
+		case "$type" in
+			BAT*|battery*|acpitz)
+				continue
+				;;
+			x86_pkg_temp|cpu_thermal|Package\ id\ 0|coretemp)
+				temp="$(cat "$zone/temp" 2>/dev/null || true)"
+				[ -n "$temp" ] || continue
+				printf '%s' "$((temp / 1000))"
+				return
+				;;
+		esac
+	done
+
+	for zone in /sys/class/thermal/thermal_zone*; do
+		[ -d "$zone" ] || continue
+		type="$(cat "$zone/type" 2>/dev/null || true)"
+		case "$type" in
+			BAT*|battery*)
+				continue
+				;;
+		esac
+		temp="$(cat "$zone/temp" 2>/dev/null || true)"
+		[ -n "$temp" ] || continue
+		printf '%s' "$((temp / 1000))"
+		return
+	done
+
+	printf 'n/a'
+}
 
 wifi="$(iwgetid -r 2>/dev/null || true)"
 wifi_icon='󰖩'
 wifi_label="$wifi"
 [ -z "$wifi_label" ] && wifi_icon='󰖪' && wifi_label='down'
+
+cpu_label="$(cpu_percent)%"
+cpu_icon='󰍛'
+
+mem_label="$(mem_percent)%"
+mem_icon='󰾶'
+
+temp_label="$(temp_celsius)°C"
+temp_icon='󰔄'
+if [ "$temp_label" = "n/a°C" ]; then
+	temp_label='n/a'
+fi
 
 volume="$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null | awk '{print int($2 * 100) "%"}' || true)"
 volume_icon='󰕾'
@@ -83,10 +193,16 @@ status="$reset"
 status="$status$(separator "$bg_mauve" "$fg_crust")"
 status="$status$(beautify_cell "$bg_crust" "$fg_text" "$wifi_icon" "$wifi_label")"
 status="$status$(separator "$bg_crust" "$fg_lavender")"
-status="$status$(beautify_cell "$bg_lavender" "$fg_crust" "$volume_icon" "$volume_label")"
-status="$status$(separator "$bg_lavender" "$fg_mantle")"
-status="$status$(beautify_cell "$bg_mantle" "$fg_green" "$battery_icon" "$battery_label")"
+status="$status$(beautify_cell "$bg_lavender" "$fg_crust" "$cpu_icon" "$cpu_label")"
+status="$status$(separator "$bg_lavender" "$fg_green")"
+status="$status$(beautify_cell "$bg_mantle" "$fg_green" "$mem_icon" "$mem_label")"
 status="$status$(separator "$bg_mantle" "$fg_peach")"
+status="$status$(beautify_cell "$bg_peach" "$fg_mantle" "$temp_icon" "$temp_label")"
+status="$status$(separator "$bg_peach" "$fg_text")"
+status="$status$(beautify_cell "$bg_surface0" "$fg_text" "$volume_icon" "$volume_label")"
+status="$status$(separator "$bg_surface0" "$battery_fg")"
+status="$status$(beautify_cell "$battery_bg" "$battery_fg" "$battery_icon" "$battery_label")"
+status="$status$(separator "$battery_bg" "$fg_mantle")"
 status="$status$(beautify_cell "$bg_peach" "$fg_mantle" "$clock_icon" "$clock")"
 status="$status$reset"
 
