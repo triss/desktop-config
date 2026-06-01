@@ -27,6 +27,7 @@ install_deps() {
 			udiskie \
 			network-manager \
 			brightnessctl \
+			tmux \
 			x11-xserver-utils \
 			xclip \
 			xdotool
@@ -125,6 +126,8 @@ deploy_links() {
 	link_file "$repo_dir/config/dunst/dunstrc" "$home_dir/.config/dunst/dunstrc"
 	link_file "$repo_dir/config/conky/conky.conf" "$home_dir/.config/conky/conky.conf"
 	link_file "$repo_dir/config/nvim" "$home_dir/.config/nvim"
+	link_file "$repo_dir/config/tmux/tmux.conf" "$home_dir/.config/tmux/tmux.conf"
+	link_file "$repo_dir/config/tmux/tmux.conf" "$home_dir/.tmux.conf"
 	link_file "$repo_dir/config/stalonetray/stalonetrayrc" "$home_dir/.config/stalonetray/stalonetrayrc"
 	link_file "$repo_dir/bin/dwm-autostart" "$home_dir/.local/bin/dwm-autostart"
 	link_file "$repo_dir/bin/restart-session" "$home_dir/.local/bin/restart-session"

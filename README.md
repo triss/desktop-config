@@ -11,6 +11,7 @@ This repository is the canonical copy of this machine's suckless desktop setup.
 - `config/bash/theme.sh`: Bash prompt theme snippet
 - `config/dircolors`: `ls`/`dircolors` color theme
 - `config/nvim`: Neovim config linked to `~/.config/nvim`
+- `config/tmux/tmux.conf`: tmux config using the shared Catppuccin Mocha palette
 - `scripts/deploy.sh`: install dependencies, build, and link the setup
 
 ## Deploy
@@ -31,7 +32,7 @@ Optional script targets:
 ```
 
 The deploy script builds `st` and `dwm` into `~/.local/bin`, installs the latest upstream stable Neovim tarball into `~/.local/opt`, links the live config files and helper scripts back to this repository, installs the backlight udev rule, and installs the logind power-key override.
-It links `nvim` into both `~/.local/bin` and `~/bin`, and links `config/nvim` to `~/.config/nvim`.
+It links `nvim` into both `~/.local/bin` and `~/bin`, links `config/nvim` to `~/.config/nvim`, and links `config/tmux/tmux.conf` to both `~/.config/tmux/tmux.conf` and `~/.tmux.conf`.
 The `udev` target installs only the backlight permission rule into `/etc/udev/rules.d/` and needs admin privileges.
 The `logind` target installs only the power-key override into `/etc/systemd/logind.conf.d/` and reloads `systemd-logind`.
 
@@ -158,6 +159,10 @@ The Neovim config uses `xclip` or `xsel` for X selections:
 - `*` maps to X11 PRIMARY for middle-click paste
 - plain yanks populate both through `clipboard=unnamed,unnamedplus`
 - Markdown files enable UK spell checking with `spelllang=en_gb`
+
+## tmux
+
+`config/tmux/tmux.conf` uses the shared Catppuccin Mocha colours for the status bar, active window, panes, copy mode, prompts, and clock. It enables true colour support, mouse handling, and focus events.
 
 ## st
 
