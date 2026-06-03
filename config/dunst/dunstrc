@@ -1,12 +1,12 @@
 [global]
 	monitor = 0
 	follow = keyboard
-	width = 360
+	width = 720
 	height = 300
 	origin = top-right
 	offset = 10x54
 	notification_limit = 6
-	font = FiraCode Nerd Font Mono 17
+	font = FiraCode Nerd Font Mono 12
 	format = "<b>%s</b>\n%b"
 	markup = full
 	sort = yes
@@ -18,7 +18,7 @@
 	separator_color = frame
 	icon_position = left
 	min_icon_size = 24
-	max_icon_size = 64
+	max_icon_size = 256
 	show_age_threshold = 60
 	ellipsize = middle
 	stack_duplicates = true
