@@ -2,7 +2,7 @@
 set -eu
 
 home_dir="${HOME:-/home/tris}"
-log_file="${WATCH_LOG_FILE:-$home_dir/notes/what-have-watched-log.md}"
+log_file="${WATCH_LOG_FILE:-$home_dir/notes/what-have-i-watched.md}"
 state_dir="${WATCH_LOG_STATE_DIR:-$home_dir/.local/state/media-watch-log}"
 listen_threshold_seconds=300
 
@@ -63,6 +63,12 @@ should_log_now() {
 
 	case "$url_lower" in
 		*youtube.com/*|*youtu.be/*)
+			return 0
+			;;
+	esac
+
+	case "$player_lower" in
+		*chromium*|*chrome*|*firefox*|*brave*|*vivaldi*|*edge*)
 			return 0
 			;;
 	esac
