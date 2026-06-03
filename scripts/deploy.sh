@@ -18,6 +18,7 @@ install_deps() {
 			libfontconfig-dev \
 			libfreetype-dev \
 			libxrender-dev \
+			libnotify-bin \
 			stterm \
 			dwm \
 			suckless-tools \

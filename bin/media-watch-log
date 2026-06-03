@@ -56,6 +56,14 @@ append_log_entry() {
 	printf '%s\n' "$line" >> "$log_file"
 }
 
+notify_log_entry() {
+	line="$1"
+
+	if command -v notify-send >/dev/null 2>&1; then
+		notify-send "Media logged" "$line" || true
+	fi
+}
+
 should_log_now() {
 	player_lower="$1"
 	url_lower="$2"
@@ -150,5 +158,6 @@ playerctl -l 2>/dev/null | while IFS= read -r player; do
 	fi
 
 	append_log_entry "$line"
+	notify_log_entry "$line"
 	printf '%s\n' "$key_id" >> "$seen_file"
 done

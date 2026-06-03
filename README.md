@@ -123,7 +123,7 @@ random_wavs.sh 5 ~/Music
 
 ## Media Watch Log
 
-`bin/media-watch-log` uses `playerctl` to append watched or listened media to `~/notes/what-have-i-watched.md` in Markdown. It logs browser video players immediately because Chrome/Chromium often expose YouTube metadata without a URL, and logs Spotify or VLC media after the same item has played for at least five minutes. Items are only logged once per day.
+`bin/media-watch-log` uses `playerctl` to append watched or listened media to `~/notes/what-have-i-watched.md` in Markdown. It logs browser video players immediately because Chrome/Chromium often expose YouTube metadata without a URL, and logs Spotify or VLC media after the same item has played for at least five minutes. Items are only logged once per day. New entries are also sent to dunst with the exact log line as the notification body.
 
 The timer runs every 30 seconds after it is enabled:
 
