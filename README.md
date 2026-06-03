@@ -12,6 +12,7 @@ This repository is the canonical copy of this machine's suckless desktop setup.
 - `config/dircolors`: `ls`/`dircolors` color theme
 - `config/nvim`: Neovim config linked to `~/.config/nvim`
 - `config/tmux/tmux.conf`: tmux config using the shared Catppuccin Mocha palette
+- `config/systemd/user`: user services and timers
 - `scripts/deploy.sh`: install dependencies, build, and link the setup
 
 ## Deploy
@@ -29,10 +30,11 @@ Optional script targets:
 ./scripts/deploy.sh links
 ./scripts/deploy.sh udev
 ./scripts/deploy.sh logind
+./scripts/deploy.sh media-watch-log
 ```
 
 The deploy script builds `st` and `dwm` into `~/.local/bin`, installs the latest upstream stable Neovim tarball into `~/.local/opt`, links the live config files and helper scripts back to this repository, installs the backlight udev rule, and installs the logind power-key override.
-It links `nvim` into both `~/.local/bin` and `~/bin`, links `config/nvim` to `~/.config/nvim`, and links `config/tmux/tmux.conf` to both `~/.config/tmux/tmux.conf` and `~/.tmux.conf`.
+It links `nvim` into both `~/.local/bin` and `~/bin`, links `config/nvim` to `~/.config/nvim`, links `config/tmux/tmux.conf` to both `~/.config/tmux/tmux.conf` and `~/.tmux.conf`, and links user systemd units under `~/.config/systemd/user`.
 The `udev` target installs only the backlight permission rule into `/etc/udev/rules.d/` and needs admin privileges.
 The `logind` target installs only the power-key override into `/etc/systemd/logind.conf.d/` and reloads `systemd-logind`.
 
@@ -117,6 +119,16 @@ Example:
 
 ```sh
 random_wavs.sh 5 ~/Music
+```
+
+## Media Watch Log
+
+`bin/media-watch-log` uses `playerctl` to append watched or listened media to `~/notes/what-have-watched-log.md` in Markdown. It logs YouTube videos immediately, and logs Spotify or VLC media after the same item has played for at least five minutes. Items are only logged once per day.
+
+The timer runs every 30 seconds after it is enabled:
+
+```sh
+./scripts/deploy.sh media-watch-log
 ```
 
 ## MIDI Monitor

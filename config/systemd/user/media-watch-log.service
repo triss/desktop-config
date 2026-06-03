@@ -1,0 +1,6 @@
+[Unit]
+Description=Log currently watched or listened media
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/media-watch-log

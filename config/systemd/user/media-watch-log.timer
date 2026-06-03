@@ -1,0 +1,11 @@
+[Unit]
+Description=Run media watch logger every 30 seconds
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=30s
+AccuracySec=1s
+Unit=media-watch-log.service
+
+[Install]
+WantedBy=timers.target

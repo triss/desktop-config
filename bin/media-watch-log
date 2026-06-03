@@ -1,0 +1,148 @@
+#!/bin/sh
+set -eu
+
+home_dir="${HOME:-/home/tris}"
+log_file="${WATCH_LOG_FILE:-$home_dir/notes/what-have-watched-log.md}"
+state_dir="${WATCH_LOG_STATE_DIR:-$home_dir/.local/state/media-watch-log}"
+listen_threshold_seconds=300
+
+metadata_prop() {
+	player="$1"
+	prop="$2"
+	playerctl --player="$player" metadata "$prop" 2>/dev/null | tr '\n' ' ' | sed 's/[[:space:]]*$//'
+}
+
+hash_key() {
+	cksum | awk '{print $1}'
+}
+
+safe_id() {
+	printf '%s' "$1" | hash_key
+}
+
+markdown_clean() {
+	printf '%s' "$1" | tr '\n\r' ' ' | sed 's/[[:space:]][[:space:]]*/ /g; s/^[[:space:]]*//; s/[[:space:]]*$//'
+}
+
+spotify_url() {
+	url="$1"
+	case "$url" in
+		spotify:track:*)
+			printf 'https://open.spotify.com/track/%s' "${url##spotify:track:}"
+			;;
+		spotify:episode:*)
+			printf 'https://open.spotify.com/episode/%s' "${url##spotify:episode:}"
+			;;
+		spotify:show:*)
+			printf 'https://open.spotify.com/show/%s' "${url##spotify:show:}"
+			;;
+		*)
+			printf '%s' "$url"
+			;;
+	esac
+}
+
+append_log_entry() {
+	line="$1"
+	day_heading="$(date '+# %a %d %B %Y')"
+
+	mkdir -p "$(dirname -- "$log_file")"
+	if [ ! -e "$log_file" ]; then
+		printf '%s\n' "$day_heading" > "$log_file"
+	elif ! grep -Fxq "$day_heading" "$log_file"; then
+		printf '\n%s\n' "$day_heading" >> "$log_file"
+	fi
+
+	printf '%s\n' "$line" >> "$log_file"
+}
+
+should_log_now() {
+	player_lower="$1"
+	url_lower="$2"
+	elapsed="$3"
+
+	case "$url_lower" in
+		*youtube.com/*|*youtu.be/*)
+			return 0
+			;;
+	esac
+
+	case "$player_lower" in
+		*spotify*|*vlc*)
+			[ "$elapsed" -ge "$listen_threshold_seconds" ]
+			return
+			;;
+	esac
+
+	return 1
+}
+
+mkdir -p "$state_dir"
+today="$(date '+%Y-%m-%d')"
+seen_file="$state_dir/seen-$today"
+now="$(date '+%s')"
+
+playerctl -l 2>/dev/null | while IFS= read -r player; do
+	[ -n "$player" ] || continue
+
+	player_id="$(safe_id "$player")"
+	current_file="$state_dir/current-$player_id"
+	status="$(playerctl --player="$player" status 2>/dev/null || true)"
+
+	if [ "$status" != "Playing" ]; then
+		rm -f "$current_file"
+		continue
+	fi
+
+	title="$(markdown_clean "$(metadata_prop "$player" xesam:title)")"
+	artist="$(markdown_clean "$(metadata_prop "$player" xesam:artist)")"
+	url="$(markdown_clean "$(metadata_prop "$player" xesam:url)")"
+
+	if [ -z "$url" ]; then
+		trackid="$(markdown_clean "$(metadata_prop "$player" mpris:trackid)")"
+		case "$trackid" in
+			http://*|https://*|spotify:*|file://*)
+				url="$trackid"
+				;;
+		esac
+	fi
+	url="$(spotify_url "$url")"
+
+	[ -n "$title" ] || continue
+
+	key="$(printf '%s|%s|%s|%s' "$player" "$artist" "$title" "$url")"
+	key_id="$(printf '%s' "$key" | hash_key)"
+	first_seen="$now"
+
+	if [ -r "$current_file" ]; then
+		read -r old_key_id old_first_seen < "$current_file" || true
+		if [ "${old_key_id:-}" = "$key_id" ] && [ -n "${old_first_seen:-}" ]; then
+			first_seen="$old_first_seen"
+		fi
+	fi
+
+	printf '%s %s\n' "$key_id" "$first_seen" > "$current_file"
+	elapsed="$((now - first_seen))"
+
+	player_lower="$(printf '%s' "$player" | tr '[:upper:]' '[:lower:]')"
+	url_lower="$(printf '%s' "$url" | tr '[:upper:]' '[:lower:]')"
+	should_log_now "$player_lower" "$url_lower" "$elapsed" || continue
+
+	if grep -Fxq "$key_id" "$seen_file" 2>/dev/null; then
+		continue
+	fi
+
+	time_now="$(date '+%H:%M')"
+	if [ -n "$artist" ] && [ -n "$url" ]; then
+		line="$time_now $artist - $title - $url"
+	elif [ -n "$artist" ]; then
+		line="$time_now $artist - $title"
+	elif [ -n "$url" ]; then
+		line="$time_now $title - $url"
+	else
+		line="$time_now $title"
+	fi
+
+	append_log_entry "$line"
+	printf '%s\n' "$key_id" >> "$seen_file"
+done

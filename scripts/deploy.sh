@@ -27,6 +27,7 @@ install_deps() {
 			udiskie \
 			network-manager \
 			brightnessctl \
+			playerctl \
 			tmux \
 			x11-xserver-utils \
 			xclip \
@@ -128,6 +129,8 @@ deploy_links() {
 	link_file "$repo_dir/config/nvim" "$home_dir/.config/nvim"
 	link_file "$repo_dir/config/tmux/tmux.conf" "$home_dir/.config/tmux/tmux.conf"
 	link_file "$repo_dir/config/tmux/tmux.conf" "$home_dir/.tmux.conf"
+	link_file "$repo_dir/config/systemd/user/media-watch-log.service" "$home_dir/.config/systemd/user/media-watch-log.service"
+	link_file "$repo_dir/config/systemd/user/media-watch-log.timer" "$home_dir/.config/systemd/user/media-watch-log.timer"
 	link_file "$repo_dir/config/stalonetray/stalonetrayrc" "$home_dir/.config/stalonetray/stalonetrayrc"
 	link_file "$repo_dir/bin/dwm-autostart" "$home_dir/.local/bin/dwm-autostart"
 	link_file "$repo_dir/bin/restart-session" "$home_dir/.local/bin/restart-session"
@@ -135,6 +138,7 @@ deploy_links() {
 	link_file "$repo_dir/bin/dwm-status" "$home_dir/.local/bin/dwm-status"
 	link_file "$repo_dir/bin/rofi-wifi" "$home_dir/.local/bin/rofi-wifi"
 	link_file "$repo_dir/bin/rofi-power" "$home_dir/.local/bin/rofi-power"
+	link_file "$repo_dir/bin/media-watch-log" "$home_dir/.local/bin/media-watch-log"
 	link_file "$repo_dir/bin/random_wavs.sh" "$home_dir/.local/bin/random_wavs.sh"
 	link_file "$repo_dir/bin/aseqdump-color" "$home_dir/.local/bin/aseqdump-color"
 	link_file "$repo_dir/bin/aseqdump-rofi" "$home_dir/.local/bin/aseqdump-rofi"
@@ -143,7 +147,7 @@ deploy_links() {
 	link_file "$repo_dir/bin/jack_start.sh" "$home_dir/.local/bin/jack_start.sh"
 	link_file "$repo_dir/bin/jack_stop.sh" "$home_dir/.local/bin/jack_stop.sh"
 	link_file "$repo_dir/bin/jack_restart.sh" "$home_dir/.local/bin/jack_restart.sh"
-	chmod +x "$repo_dir/bin/dwm-autostart" "$repo_dir/bin/restart-session" "$repo_dir/bin/dwm-status-string" "$repo_dir/bin/dwm-status" "$repo_dir/bin/rofi-wifi" "$repo_dir/bin/rofi-power" "$repo_dir/bin/random_wavs.sh" "$repo_dir/bin/aseqdump-color" "$repo_dir/bin/aseqdump-rofi" "$repo_dir/bin/dmenu" "$repo_dir/bin/dmenu_run" "$repo_dir/bin/jack_start.sh" "$repo_dir/bin/jack_stop.sh" "$repo_dir/bin/jack_restart.sh"
+	chmod +x "$repo_dir/bin/dwm-autostart" "$repo_dir/bin/restart-session" "$repo_dir/bin/dwm-status-string" "$repo_dir/bin/dwm-status" "$repo_dir/bin/rofi-wifi" "$repo_dir/bin/rofi-power" "$repo_dir/bin/media-watch-log" "$repo_dir/bin/random_wavs.sh" "$repo_dir/bin/aseqdump-color" "$repo_dir/bin/aseqdump-rofi" "$repo_dir/bin/dmenu" "$repo_dir/bin/dmenu_run" "$repo_dir/bin/jack_start.sh" "$repo_dir/bin/jack_stop.sh" "$repo_dir/bin/jack_restart.sh"
 }
 
 install_udev_rules() {
@@ -176,6 +180,18 @@ install_logind_config() {
 	fi
 }
 
+enable_media_watch_log() {
+	deploy_links
+
+	if command -v systemctl >/dev/null 2>&1; then
+		systemctl --user daemon-reload
+		systemctl --user enable --now media-watch-log.timer
+	else
+		printf 'missing command: systemctl\n' >&2
+		return 1
+	fi
+}
+
 case "${1:-deploy}" in
 	deps)
 		install_deps
@@ -195,6 +211,9 @@ case "${1:-deploy}" in
 	logind)
 		install_logind_config
 		;;
+	media-watch-log)
+		enable_media_watch_log
+		;;
 	deploy)
 		install_deps
 		install_neovim_latest
@@ -204,7 +223,7 @@ case "${1:-deploy}" in
 		install_logind_config
 		;;
 	*)
-		printf 'usage: %s [deps|nvim|build|links|udev|logind|deploy]\n' "$0" >&2
+		printf 'usage: %s [deps|nvim|build|links|udev|logind|media-watch-log|deploy]\n' "$0" >&2
 		exit 2
 		;;
 esac
