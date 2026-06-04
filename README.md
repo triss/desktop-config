@@ -133,7 +133,7 @@ The timer runs every 30 seconds after it is enabled:
 
 ## Pomodoro
 
-`bin/pom` starts a pomodoro, replacing any active one. Pomodoros default to 20 minutes, log start and finish entries under daily headings in `~/pomodoros.md`, show the active message and countdown in the dwm status bar, and send a dunst notification when finished.
+`bin/pom` starts a pomodoro, replacing any active one. Pomodoros default to 20 minutes, log start and finish entries under daily headings in `~/notes/pomodoros.md`, show the active message and countdown in the dwm status bar, and send a dunst notification when finished.
 
 Examples:
 

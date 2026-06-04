@@ -4,7 +4,7 @@ set -eu
 home_dir="${HOME:-/home/tris}"
 state_dir="${POM_STATE_DIR:-$home_dir/.local/state/pomodoro}"
 state_file="$state_dir/current"
-log_file="${POM_LOG_FILE:-$home_dir/pomodoros.md}"
+log_file="${POM_LOG_FILE:-$home_dir/notes/pomodoros.md}"
 default_minutes=20
 
 usage() {
