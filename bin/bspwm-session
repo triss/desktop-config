@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+
+export PATH="$HOME/.local/bin:$HOME/bin:$PATH"
+export TERMINAL="${TERMINAL:-st}"
+if ! command -v "$TERMINAL" >/dev/null 2>&1; then
+	export TERMINAL="gnome-terminal"
+fi
+
+"$HOME/.local/bin/bspwm-autostart"
+exec bspwm

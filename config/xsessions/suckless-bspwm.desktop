@@ -1,0 +1,5 @@
+[Desktop Entry]
+Name=Suckless bspwm
+Comment=bspwm session with sxhkd, rofi, stalonetray, and dunst
+Exec=/home/tris/.local/bin/bspwm-session
+Type=Application

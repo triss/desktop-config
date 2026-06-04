@@ -1,0 +1,53 @@
+#!/bin/sh
+set -u
+
+log_dir="$HOME/.local/state/bspwm"
+log_file="$log_dir/autostart.log"
+mkdir -p "$log_dir"
+
+start_bg() {
+	name="$1"
+	shift
+
+	if setsid -f "$@" >>"$log_file" 2>&1; then
+		printf 'started %s\n' "$name"
+	else
+		printf 'failed to start %s\n' "$name" >&2
+	fi
+}
+
+{
+	printf '%s\n' "--- bspwm-autostart $(date '+%Y-%m-%d %H:%M:%S') ---"
+
+	killall -q stalonetray dunst 2>/dev/null || true
+
+	if command -v xsetroot >/dev/null 2>&1; then
+		xsetroot -solid '#000000' || printf 'xsetroot background setup failed\n' >&2
+	else
+		printf 'missing command: xsetroot\n' >&2
+	fi
+
+	if command -v xset >/dev/null 2>&1; then
+		xset r rate 250 40 || printf 'xset repeat-rate setup failed\n' >&2
+	fi
+
+	if command -v dunst >/dev/null 2>&1; then
+		start_bg dunst dunst
+	else
+		printf 'missing command: dunst\n' >&2
+	fi
+
+	if command -v stalonetray >/dev/null 2>&1 && [ -r "$HOME/.config/stalonetray/stalonetrayrc" ]; then
+		start_bg stalonetray stalonetray --config "$HOME/.config/stalonetray/stalonetrayrc"
+	elif command -v stalonetray >/dev/null 2>&1; then
+		start_bg stalonetray stalonetray
+	else
+		printf 'missing command: stalonetray\n' >&2
+	fi
+
+	if command -v udiskie >/dev/null 2>&1; then
+		start_bg udiskie udiskie --automount --notify
+	else
+		printf 'missing command: udiskie\n' >&2
+	fi
+} >>"$log_file" 2>&1

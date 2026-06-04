@@ -26,6 +26,8 @@ install_deps() {
 			dunst \
 			stalonetray \
 			udiskie \
+			bspwm \
+			sxhkd \
 			network-manager \
 			brightnessctl \
 			playerctl \
@@ -121,9 +123,12 @@ build_local() {
 
 deploy_links() {
 	link_file "$repo_dir/config/xsession" "$home_dir/.xsession"
+	link_file "$repo_dir/config/xsession-bspwm" "$home_dir/.xsession-bspwm"
 	link_file "$repo_dir/config/bash/theme.sh" "$home_dir/.config/suckless/bash/theme.sh"
 	link_file "$repo_dir/config/dircolors" "$home_dir/.config/suckless/dircolors"
 	install_bashrc_hook "$home_dir/.bashrc" "$home_dir/.config/suckless/bash/theme.sh"
+	link_file "$repo_dir/config/bspwm" "$home_dir/.config/bspwm"
+	link_file "$repo_dir/config/sxhkd" "$home_dir/.config/sxhkd"
 	link_file "$repo_dir/config/rofi/config.rasi" "$home_dir/.config/rofi/config.rasi"
 	link_file "$repo_dir/config/dunst/dunstrc" "$home_dir/.config/dunst/dunstrc"
 	link_file "$repo_dir/config/conky/conky.conf" "$home_dir/.config/conky/conky.conf"
@@ -133,6 +138,9 @@ deploy_links() {
 	link_file "$repo_dir/config/systemd/user/media-watch-log.service" "$home_dir/.config/systemd/user/media-watch-log.service"
 	link_file "$repo_dir/config/systemd/user/media-watch-log.timer" "$home_dir/.config/systemd/user/media-watch-log.timer"
 	link_file "$repo_dir/config/stalonetray/stalonetrayrc" "$home_dir/.config/stalonetray/stalonetrayrc"
+	link_file "$repo_dir/config/xsessions/suckless-bspwm.desktop" "$home_dir/.local/share/xsessions/suckless-bspwm.desktop"
+	link_file "$repo_dir/bin/bspwm-autostart" "$home_dir/.local/bin/bspwm-autostart"
+	link_file "$repo_dir/bin/bspwm-session" "$home_dir/.local/bin/bspwm-session"
 	link_file "$repo_dir/bin/dwm-autostart" "$home_dir/.local/bin/dwm-autostart"
 	link_file "$repo_dir/bin/restart-session" "$home_dir/.local/bin/restart-session"
 	link_file "$repo_dir/bin/dwm-status-string" "$home_dir/.local/bin/dwm-status-string"
@@ -149,7 +157,7 @@ deploy_links() {
 	link_file "$repo_dir/bin/jack_start.sh" "$home_dir/.local/bin/jack_start.sh"
 	link_file "$repo_dir/bin/jack_stop.sh" "$home_dir/.local/bin/jack_stop.sh"
 	link_file "$repo_dir/bin/jack_restart.sh" "$home_dir/.local/bin/jack_restart.sh"
-	chmod +x "$repo_dir/bin/dwm-autostart" "$repo_dir/bin/restart-session" "$repo_dir/bin/dwm-status-string" "$repo_dir/bin/dwm-status" "$repo_dir/bin/rofi-wifi" "$repo_dir/bin/rofi-power" "$repo_dir/bin/media-watch-log" "$repo_dir/bin/pom" "$repo_dir/bin/random_wavs.sh" "$repo_dir/bin/aseqdump-color" "$repo_dir/bin/aseqdump-rofi" "$repo_dir/bin/dmenu" "$repo_dir/bin/dmenu_run" "$repo_dir/bin/jack_start.sh" "$repo_dir/bin/jack_stop.sh" "$repo_dir/bin/jack_restart.sh"
+	chmod +x "$repo_dir/config/bspwm/bspwmrc" "$repo_dir/config/xsession" "$repo_dir/config/xsession-bspwm" "$repo_dir/bin/bspwm-autostart" "$repo_dir/bin/bspwm-session" "$repo_dir/bin/dwm-autostart" "$repo_dir/bin/restart-session" "$repo_dir/bin/dwm-status-string" "$repo_dir/bin/dwm-status" "$repo_dir/bin/rofi-wifi" "$repo_dir/bin/rofi-power" "$repo_dir/bin/media-watch-log" "$repo_dir/bin/pom" "$repo_dir/bin/random_wavs.sh" "$repo_dir/bin/aseqdump-color" "$repo_dir/bin/aseqdump-rofi" "$repo_dir/bin/dmenu" "$repo_dir/bin/dmenu_run" "$repo_dir/bin/jack_start.sh" "$repo_dir/bin/jack_stop.sh" "$repo_dir/bin/jack_restart.sh"
 }
 
 install_udev_rules() {
@@ -176,6 +184,21 @@ install_logind_config() {
 		sudo install -d -m 755 /etc/systemd/logind.conf.d
 		sudo install -m 644 "$repo_dir/config/logind/90-suckless-power-key.conf" /etc/systemd/logind.conf.d/90-suckless-power-key.conf
 		sudo systemctl reload systemd-logind.service || printf 'logind config installed; reboot or reload systemd-logind for it to take effect\n' >&2
+	else
+		printf 'missing command: install\n' >&2
+		return 1
+	fi
+}
+
+install_xsession_entries() {
+	if [ "${1:-}" = "--dry-run" ]; then
+		printf 'install: %s -> %s\n' "$repo_dir/config/xsessions/suckless-bspwm.desktop" "/usr/share/xsessions/suckless-bspwm.desktop"
+		return 0
+	fi
+
+	if command -v install >/dev/null 2>&1; then
+		sudo install -d -m 755 /usr/share/xsessions
+		sudo install -m 644 "$repo_dir/config/xsessions/suckless-bspwm.desktop" /usr/share/xsessions/suckless-bspwm.desktop
 	else
 		printf 'missing command: install\n' >&2
 		return 1
@@ -213,6 +236,9 @@ case "${1:-deploy}" in
 	logind)
 		install_logind_config
 		;;
+	xsessions)
+		install_xsession_entries
+		;;
 	media-watch-log)
 		enable_media_watch_log
 		;;
@@ -223,9 +249,10 @@ case "${1:-deploy}" in
 		deploy_links
 		install_udev_rules
 		install_logind_config
+		install_xsession_entries
 		;;
 	*)
-		printf 'usage: %s [deps|nvim|build|links|udev|logind|media-watch-log|deploy]\n' "$0" >&2
+		printf 'usage: %s [deps|nvim|build|links|udev|logind|xsessions|media-watch-log|deploy]\n' "$0" >&2
 		exit 2
 		;;
 esac

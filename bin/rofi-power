@@ -18,7 +18,11 @@ case "$choice" in
 		exec loginctl lock-session
 		;;
 	'Log out')
-		pkill -x dwm
+		pkill -x dwm || true
+		if command -v bspc >/dev/null 2>&1; then
+			bspc quit || true
+		fi
+		pkill -x bspwm || true
 		;;
 	Reboot)
 		systemctl reboot
