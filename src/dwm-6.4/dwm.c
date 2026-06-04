@@ -865,6 +865,8 @@ statusw(const char *text)
 				p += 3;
 				continue;
 			}
+			p++;
+			continue;
 		}
 		chunk = p;
 		while (*p && *p != '^')
@@ -907,6 +909,8 @@ drawstatusbar(int x, const char *text)
 				p += 3;
 				continue;
 			}
+			p++;
+			continue;
 		}
 		chunk = p;
 		while (*p && *p != '^')

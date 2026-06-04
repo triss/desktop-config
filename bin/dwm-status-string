@@ -31,8 +31,12 @@ beautify_cell() {
 	bg="$1"
 	fg="$2"
 	icon="$3"
-	value="$4"
+	value="$(status_text "$4")"
 	printf '%s%s %s %s ' "$bg" "$fg" "$icon" "$value"
+}
+
+status_text() {
+	printf '%s' "$1" | tr '^' ' '
 }
 
 separator() {
