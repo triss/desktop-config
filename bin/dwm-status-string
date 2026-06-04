@@ -190,6 +190,9 @@ volume_icon='󰕾'
 volume_label="$volume"
 [ -z "$volume_label" ] && volume_icon='󰖁' && volume_label='n/a'
 
+pom_label="$(pom status --format=status 2>/dev/null || true)"
+pom_icon='󰔛'
+
 clock_icon='󰥔'
 clock="$(date '+%a %d %b %H:%M')"
 
@@ -204,7 +207,13 @@ status="$status$(separator "$bg_mantle" "$fg_peach")"
 status="$status$(beautify_cell "$bg_peach" "$fg_mantle" "$temp_icon" "$temp_label")"
 status="$status$(separator "$bg_peach" "$fg_surface0")"
 status="$status$(beautify_cell "$bg_surface0" "$fg_text" "$volume_icon" "$volume_label")"
-status="$status$(separator "$bg_surface0" "$battery_bg_fg")"
+if [ -n "$pom_label" ]; then
+	status="$status$(separator "$bg_surface0" "$fg_mauve")"
+	status="$status$(beautify_cell "$bg_mauve" "$fg_crust" "$pom_icon" "$pom_label")"
+	status="$status$(separator "$bg_mauve" "$battery_bg_fg")"
+else
+	status="$status$(separator "$bg_surface0" "$battery_bg_fg")"
+fi
 status="$status$(beautify_cell "$battery_bg" "$battery_fg" "$battery_icon" "$battery_label")"
 status="$status$(separator "$battery_bg" "$fg_peach")"
 status="$status$(beautify_cell "$bg_peach" "$fg_mantle" "$clock_icon" "$clock")"

@@ -104,7 +104,7 @@ The deck layout keeps the master area visible and stacks non-master windows on t
 
 ## Status Bar
 
-`bin/dwm-status-string` builds the status text as a plain string for easier testing. `bin/dwm-status` writes that string to the root window name for the dwm bar. It shows wifi, CPU, memory, temperature, volume, battery, and clock sections with Nerd Font icons and separators. The battery percentage is derived from the charge ratio so it matches the usable full charge instead of the design capacity. The status area uses the Catppuccin Mocha colors configured in `src/dwm-6.4/config.h`.
+`bin/dwm-status-string` builds the status text as a plain string for easier testing. `bin/dwm-status` writes that string to the root window name for the dwm bar. It shows wifi, CPU, memory, temperature, volume, active pomodoro, battery, and clock sections with Nerd Font icons and separators. The battery percentage is derived from the charge ratio so it matches the usable full charge instead of the design capacity. The status area uses the Catppuccin Mocha colors configured in `src/dwm-6.4/config.h`.
 
 ## Wifi Picker
 
@@ -129,6 +129,19 @@ The timer runs every 30 seconds after it is enabled:
 
 ```sh
 ./scripts/deploy.sh media-watch-log
+```
+
+## Pomodoro
+
+`bin/pom` starts a pomodoro, replacing any active one. Pomodoros default to 20 minutes, log start and finish entries under daily headings in `~/pomodoros.md`, show the active message and countdown in the dwm status bar, and send a dunst notification when finished.
+
+Examples:
+
+```sh
+pom write README
+pom -m 25 refactor status bar
+pom status
+pom stop
 ```
 
 ## MIDI Monitor

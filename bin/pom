@@ -1,0 +1,161 @@
+#!/bin/sh
+set -eu
+
+home_dir="${HOME:-/home/tris}"
+state_dir="${POM_STATE_DIR:-$home_dir/.local/state/pomodoro}"
+state_file="$state_dir/current"
+log_file="${POM_LOG_FILE:-$home_dir/pomodoros.md}"
+default_minutes=20
+
+usage() {
+	printf 'usage: %s [-m minutes] [message...]\n' "${0##*/}" >&2
+	printf '       %s status [--format=status]\n' "${0##*/}" >&2
+	printf '       %s stop\n' "${0##*/}" >&2
+	exit 2
+}
+
+clean_message() {
+	printf '%s' "$1" | tr '\n\r' ' ' | sed 's/[[:space:]][[:space:]]*/ /g; s/^[[:space:]]*//; s/[[:space:]]*$//'
+}
+
+read_state() {
+	[ -r "$state_file" ] || return 1
+	id="$(sed -n '1p' "$state_file")"
+	start="$(sed -n '2p' "$state_file")"
+	end="$(sed -n '3p' "$state_file")"
+	duration="$(sed -n '4p' "$state_file")"
+	message="$(sed -n '5,$p' "$state_file")"
+	[ -n "$id" ] && [ -n "$start" ] && [ -n "$end" ] && [ -n "$duration" ]
+}
+
+write_state() {
+	mkdir -p "$state_dir"
+	{
+		printf '%s\n' "$1"
+		printf '%s\n' "$2"
+		printf '%s\n' "$3"
+		printf '%s\n' "$4"
+		printf '%s\n' "$5"
+	} > "$state_file"
+}
+
+append_log() {
+	line="$1"
+	day_heading="$(date '+# %a %d %B %Y')"
+
+	mkdir -p "$(dirname -- "$log_file")"
+	if [ ! -e "$log_file" ]; then
+		printf '%s\n' "$day_heading" > "$log_file"
+	elif ! grep -Fxq "$day_heading" "$log_file"; then
+		printf '\n%s\n' "$day_heading" >> "$log_file"
+	fi
+
+	printf '%s\n' "$line" >> "$log_file"
+}
+
+notify_done() {
+	msg="$1"
+
+	if command -v notify-send >/dev/null 2>&1; then
+		notify-send "Pomodoro finished" "$msg" >/dev/null 2>&1 || true
+	fi
+}
+
+finish_current() {
+	read_state || return 1
+
+	now="$(date '+%s')"
+	[ "$now" -ge "$end" ] || return 1
+
+	line="$(date '+%H:%M') finish ${duration}m - $message"
+	append_log "$line"
+	notify_done "$message"
+	rm -f "$state_file"
+	return 0
+}
+
+status() {
+	format="${1:-plain}"
+
+	if finish_current; then
+		return 0
+	fi
+
+	read_state || return 1
+	now="$(date '+%s')"
+	remaining=$((end - now))
+	[ "$remaining" -gt 0 ] || remaining=0
+	minutes=$((remaining / 60))
+	seconds=$((remaining % 60))
+	countdown="$(printf '%02d:%02d' "$minutes" "$seconds")"
+
+	case "$format" in
+		status)
+			printf '%s %s\n' "$message" "$countdown"
+			;;
+		*)
+			printf '%s remaining: %s\n' "$countdown" "$message"
+			;;
+	esac
+}
+
+stop() {
+	rm -f "$state_file"
+}
+
+start() {
+	minutes="$1"
+	shift
+	message="$(clean_message "$*")"
+	[ -n "$message" ] || message="Pomodoro"
+
+	case "$minutes" in
+		''|*[!0-9]*)
+			usage
+			;;
+	esac
+	[ "$minutes" -gt 0 ] || usage
+
+	now="$(date '+%s')"
+	end=$((now + minutes * 60))
+	id="$now-$$"
+
+	write_state "$id" "$now" "$end" "$minutes" "$message"
+	append_log "$(date '+%H:%M') start ${minutes}m - $message"
+	printf '%s %02d:00\n' "$message" "$minutes"
+}
+
+minutes="$default_minutes"
+
+case "${1:-}" in
+	status)
+		shift
+		case "${1:-}" in
+			--format=status)
+				status status
+				;;
+			'')
+				status plain
+				;;
+			*)
+				usage
+				;;
+		esac
+		;;
+	stop)
+		stop
+		;;
+	-m)
+		shift
+		[ $# -gt 0 ] || usage
+		minutes="$1"
+		shift
+		start "$minutes" "$@"
+		;;
+	--help|-h)
+		usage
+		;;
+	*)
+		start "$minutes" "$@"
+		;;
+esac
