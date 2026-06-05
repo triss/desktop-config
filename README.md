@@ -6,7 +6,8 @@ This repository is the canonical copy of this machine's suckless desktop setup.
 
 - `src/st-0.9`: patched `st`
 - `src/dwm-6.4`: patched `dwm`
-- `bin/`: helper scripts used by the dwm session
+- `src/lemonbar-xft`: Xft-capable `lemonbar` for the bspwm status bar
+- `bin/`: helper scripts used by the dwm and bspwm sessions
 - `config/`: config files linked into `$HOME`
 - `config/bash/theme.sh`: Bash prompt theme snippet
 - `config/bspwm/bspwmrc`: alternate bspwm window-manager config
@@ -37,7 +38,7 @@ Optional script targets:
 ./scripts/deploy.sh media-watch-log
 ```
 
-The deploy script builds `st` and `dwm` into `~/.local/bin`, installs the latest upstream stable Neovim tarball into `~/.local/opt`, links the live config files and helper scripts back to this repository, installs the backlight udev rule, and installs the logind power-key override.
+The deploy script builds `st`, `dwm`, and the Xft-capable `lemonbar` into `~/.local/bin`, installs the configured FiraCode Nerd Font into `~/.local/share/fonts` when missing, installs the latest upstream stable Neovim tarball into `~/.local/opt`, links the live config files and helper scripts back to this repository, installs the backlight udev rule, and installs the logind power-key override.
 It links `nvim` into both `~/.local/bin` and `~/bin`, links `config/nvim` to `~/.config/nvim`, links `config/bspwm` to `~/.config/bspwm`, links `config/sxhkd` to `~/.config/sxhkd`, links `config/tmux/tmux.conf` to both `~/.config/tmux/tmux.conf` and `~/.tmux.conf`, and links user systemd units under `~/.config/systemd/user`.
 The `links` target also links the alternate bspwm session entry under `~/.local/share/xsessions`.
 The `udev` target installs only the backlight permission rule into `/etc/udev/rules.d/` and needs admin privileges.
@@ -118,7 +119,7 @@ The alternate bspwm path is:
 
 - `config/xsession-bspwm`: starts `~/.local/bin/bspwm-session`
 - `bin/bspwm-session`: sets `PATH`, sets `TERMINAL`, runs `bin/bspwm-autostart`, then starts `bspwm`
-- `bin/bspwm-autostart`: starts the shared X helpers for the bspwm session: `dunst`, `stalonetray`, and `udiskie`
+- `bin/bspwm-autostart`: starts the shared X helpers for the bspwm session: `dunst`, `stalonetray`, `udiskie`, and `bin/bspwm-status`
 - `config/bspwm/bspwmrc`: starts `sxhkd`, creates ten desktops, configures gaps/borders, and applies the bspwm app rules
 
 ## Xsession Options
@@ -153,7 +154,7 @@ The deck layout keeps the master area visible and stacks non-master windows on t
 
 ## Status Bar
 
-`bin/dwm-status-string` builds the status text as a plain string for easier testing. `bin/dwm-status` writes that string to the root window name for the dwm bar. It shows wifi, CPU, memory, temperature, volume, active pomodoro, battery, and clock sections with Nerd Font icons and separators. The battery percentage is derived from the charge ratio so it matches the usable full charge instead of the design capacity. The status area uses the Catppuccin Mocha colors configured in `src/dwm-6.4/config.h`.
+`bin/dwm-status-string` builds the status text as a plain string for easier testing. `bin/dwm-status` writes that string to the root window name for the dwm bar. `bin/bspwm-status-string` exposes the same wifi, CPU, memory, temperature, volume, active pomodoro, battery, and clock sections using lemonbar `%{F...}`/`%{B...}` formatting, and `bin/bspwm-status` pipes it into lemonbar for the bspwm session using the same FiraCode Nerd Font Mono 14 font as `st`. The bspwm bar expects an Xft-capable lemonbar build for that TrueType font. The battery percentage is derived from the charge ratio so it matches the usable full charge instead of the design capacity. The status areas use the same Catppuccin Mocha palette.
 
 ## Wifi Picker
 
@@ -172,7 +173,7 @@ random_wavs.sh 5 ~/Music
 
 ## Media Watch Log
 
-`bin/media-watch-log` uses `playerctl` to append watched or listened media to `~/notes/what-have-i-watched.md` in Markdown. It logs browser video players immediately because Chrome/Chromium often expose YouTube metadata without a URL, and logs Spotify or VLC media after the same item has played for at least five minutes. Items are only logged once per day. New entries are also sent to dunst with the exact log line as the notification body.
+`bin/media-watch-log` uses `playerctl` to append watched or listened media to `~/notes/what-have-i-watched.md` in Markdown. It logs browser video players immediately because Chrome/Chromium often expose YouTube metadata without a URL, and logs Spotify, ncspot, or VLC media after the same item has played for at least five minutes. Items are only logged once per day. New entries are also sent to dunst with the exact log line as the notification body.
 
 The timer runs every 30 seconds after it is enabled:
 

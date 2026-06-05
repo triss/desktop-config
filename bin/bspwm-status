@@ -1,0 +1,49 @@
+#!/bin/sh
+set -eu
+
+height="${LEMONBAR_HEIGHT:-30}"
+background='#11111b'
+foreground='#cdd6f4'
+font="${LEMONBAR_FONT:-FiraCode Nerd Font Mono:size=14:antialias=true:autohint=true}"
+status_string="${BSPWM_STATUS_STRING:-$HOME/.local/bin/bspwm-status-string}"
+
+lemonbar_cmd() {
+	if [ -n "${LEMONBAR:-}" ]; then
+		printf '%s\n' "$LEMONBAR"
+	elif command -v lemonbar-xft >/dev/null 2>&1; then
+		command -v lemonbar-xft
+	elif command -v lemonbar >/dev/null 2>&1; then
+		command -v lemonbar
+	else
+		printf 'missing command: lemonbar\n' >&2
+		exit 127
+	fi
+}
+
+bar_geometry() {
+	if [ -n "${LEMONBAR_GEOMETRY:-}" ]; then
+		printf '%s\n' "$LEMONBAR_GEOMETRY"
+		return
+	fi
+
+	if command -v xrandr >/dev/null 2>&1; then
+		width="$(xrandr --current 2>/dev/null | awk '/\*/ { split($1, size, "x"); print size[1]; exit }')"
+		if [ -n "$width" ]; then
+			printf '%sx%s+0+0\n' "$width" "$height"
+			return
+		fi
+	fi
+
+	printf 'x%s+0+0\n' "$height"
+}
+
+run_lemonbar() {
+	bar="$(lemonbar_cmd)"
+	geometry="$(bar_geometry)"
+	exec "$bar" -d -g "$geometry" -B "$background" -F "$foreground" -f "$font"
+}
+
+while :; do
+	"$status_string"
+	sleep 1
+done | run_lemonbar

@@ -13,8 +13,11 @@ install_deps() {
 			curl \
 			pkg-config \
 			libx11-dev \
+			libx11-xcb-dev \
 			libxext-dev \
 			libxft-dev \
+			libxcb-randr0-dev \
+			libxcb-xinerama0-dev \
 			libfontconfig-dev \
 			libfreetype-dev \
 			libxrender-dev \
@@ -28,6 +31,7 @@ install_deps() {
 			udiskie \
 			bspwm \
 			sxhkd \
+			lemonbar \
 			network-manager \
 			brightnessctl \
 			playerctl \
@@ -35,6 +39,37 @@ install_deps() {
 			x11-xserver-utils \
 			xclip \
 			xdotool
+	fi
+
+	install_firacode_nerd_font
+}
+
+install_firacode_nerd_font() {
+	if command -v fc-match >/dev/null 2>&1 &&
+		[ "$(fc-match -f '%{family}\n' 'FiraCode Nerd Font Mono' | sed 's/,.*//')" = "FiraCode Nerd Font Mono" ]; then
+		return 0
+	fi
+
+	font_url="https://github.com/ryanoasis/nerd-fonts/releases/latest/download/FiraCode.tar.xz"
+	font_tmp="$(mktemp -d)"
+	font_dir="$home_dir/.local/share/fonts/FiraCodeNerdFont"
+	mkdir -p "$font_dir"
+	trap 'rm -rf "$font_tmp"' EXIT HUP INT TERM
+
+	if command -v curl >/dev/null 2>&1; then
+		curl -fL "$font_url" -o "$font_tmp/FiraCode.tar.xz"
+	elif command -v wget >/dev/null 2>&1; then
+		wget -O "$font_tmp/FiraCode.tar.xz" "$font_url"
+	else
+		printf 'missing command: curl or wget\n' >&2
+		exit 1
+	fi
+
+	tar -C "$font_tmp" -xf "$font_tmp/FiraCode.tar.xz"
+	find "$font_tmp" -type f -name '*.ttf' -exec install -m 644 {} "$font_dir" \;
+
+	if command -v fc-cache >/dev/null 2>&1; then
+		fc-cache -f "$font_dir"
 	fi
 }
 
@@ -119,6 +154,9 @@ build_local() {
 	make -C "$repo_dir/src/dwm-6.4" clean
 	make -C "$repo_dir/src/dwm-6.4"
 	install -m 755 "$repo_dir/src/dwm-6.4/dwm" "$home_dir/.local/bin/dwm"
+	make -C "$repo_dir/src/lemonbar-xft" clean
+	make -C "$repo_dir/src/lemonbar-xft"
+	install -m 755 "$repo_dir/src/lemonbar-xft/lemonbar" "$home_dir/.local/bin/lemonbar"
 }
 
 deploy_links() {
@@ -141,6 +179,8 @@ deploy_links() {
 	link_file "$repo_dir/config/xsessions/suckless-bspwm.desktop" "$home_dir/.local/share/xsessions/suckless-bspwm.desktop"
 	link_file "$repo_dir/bin/bspwm-autostart" "$home_dir/.local/bin/bspwm-autostart"
 	link_file "$repo_dir/bin/bspwm-session" "$home_dir/.local/bin/bspwm-session"
+	link_file "$repo_dir/bin/bspwm-status-string" "$home_dir/.local/bin/bspwm-status-string"
+	link_file "$repo_dir/bin/bspwm-status" "$home_dir/.local/bin/bspwm-status"
 	link_file "$repo_dir/bin/dwm-autostart" "$home_dir/.local/bin/dwm-autostart"
 	link_file "$repo_dir/bin/restart-session" "$home_dir/.local/bin/restart-session"
 	link_file "$repo_dir/bin/dwm-status-string" "$home_dir/.local/bin/dwm-status-string"
@@ -157,7 +197,7 @@ deploy_links() {
 	link_file "$repo_dir/bin/jack_start.sh" "$home_dir/.local/bin/jack_start.sh"
 	link_file "$repo_dir/bin/jack_stop.sh" "$home_dir/.local/bin/jack_stop.sh"
 	link_file "$repo_dir/bin/jack_restart.sh" "$home_dir/.local/bin/jack_restart.sh"
-	chmod +x "$repo_dir/config/bspwm/bspwmrc" "$repo_dir/config/xsession" "$repo_dir/config/xsession-bspwm" "$repo_dir/bin/bspwm-autostart" "$repo_dir/bin/bspwm-session" "$repo_dir/bin/dwm-autostart" "$repo_dir/bin/restart-session" "$repo_dir/bin/dwm-status-string" "$repo_dir/bin/dwm-status" "$repo_dir/bin/rofi-wifi" "$repo_dir/bin/rofi-power" "$repo_dir/bin/media-watch-log" "$repo_dir/bin/pom" "$repo_dir/bin/random_wavs.sh" "$repo_dir/bin/aseqdump-color" "$repo_dir/bin/aseqdump-rofi" "$repo_dir/bin/dmenu" "$repo_dir/bin/dmenu_run" "$repo_dir/bin/jack_start.sh" "$repo_dir/bin/jack_stop.sh" "$repo_dir/bin/jack_restart.sh"
+	chmod +x "$repo_dir/config/bspwm/bspwmrc" "$repo_dir/config/xsession" "$repo_dir/config/xsession-bspwm" "$repo_dir/bin/bspwm-autostart" "$repo_dir/bin/bspwm-session" "$repo_dir/bin/bspwm-status-string" "$repo_dir/bin/bspwm-status" "$repo_dir/bin/dwm-autostart" "$repo_dir/bin/restart-session" "$repo_dir/bin/dwm-status-string" "$repo_dir/bin/dwm-status" "$repo_dir/bin/rofi-wifi" "$repo_dir/bin/rofi-power" "$repo_dir/bin/media-watch-log" "$repo_dir/bin/pom" "$repo_dir/bin/random_wavs.sh" "$repo_dir/bin/aseqdump-color" "$repo_dir/bin/aseqdump-rofi" "$repo_dir/bin/dmenu" "$repo_dir/bin/dmenu_run" "$repo_dir/bin/jack_start.sh" "$repo_dir/bin/jack_stop.sh" "$repo_dir/bin/jack_restart.sh"
 }
 
 install_udev_rules() {

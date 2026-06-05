@@ -3,12 +3,12 @@
 #
 
 # terminal emulator
-super + Return
-	${TERMINAL:-st}
+super + {Return,KP_Enter}
+	st
 
 # program launcher
 super + @space
-	dmenu_run
+	rofi -show combi
 
 # power menu
 XF86PowerOff
@@ -123,3 +123,30 @@ super + alt + shift + {h,j,k,l}
 # move a floating window
 super + {Left,Down,Up,Right}
 	bspc node -v {-20 0,0 20,0 -20,20 0}
+
+# MacBook Function keys
+# Raise volume
+XF86AudioRaiseVolume
+    wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+ -l 1.2
+
+# Lower volume
+XF86AudioLowerVolume
+    wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%- -l 1.2
+
+# Mute/unmute
+XF86AudioMute
+    wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+
+# Raise monitor brightness
+XF86MonBrightnessUp
+	brightnessctl -q -c backlight set +10%
+ 
+# Lower monitor brightness
+XF86MonBrightnessDown
+	brightnessctl -q -c backlight set -10%
+ 
+XF86KbdBrightnessUp
+	brightnessctl -q -c leds -d '*kbd_backlight' set 10%+
+
+XF86KbdBrightnessDown
+	brightnessctl -q -c leds -d '*kbd_backlight' set 10%-

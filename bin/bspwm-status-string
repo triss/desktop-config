@@ -1,0 +1,284 @@
+#!/bin/sh
+set -eu
+
+reset='%{F-}%{B-}'
+state_dir="${XDG_RUNTIME_DIR:-/tmp}"
+[ -w "$state_dir" ] || state_dir=/tmp
+uid="$(id -u 2>/dev/null || echo 0)"
+cpu_state_file="$state_dir/bspwm-status-cpu-$uid"
+
+crust='#11111b'
+mantle='#181825'
+surface0='#313244'
+text='#cdd6f4'
+lavender='#b4befe'
+mauve='#cba6f7'
+green='#a6e3a1'
+peach='#fab387'
+
+fg_crust="%{F$crust}"
+fg_mantle="%{F$mantle}"
+fg_surface0="%{F$surface0}"
+fg_text="%{F$text}"
+fg_lavender="%{F$lavender}"
+fg_mauve="%{F$mauve}"
+fg_green="%{F$green}"
+fg_peach="%{F$peach}"
+bg_crust="%{B$crust}"
+bg_mantle="%{B$mantle}"
+bg_surface0="%{B$surface0}"
+bg_lavender="%{B$lavender}"
+bg_mauve="%{B$mauve}"
+bg_green="%{B$green}"
+bg_peach="%{B$peach}"
+
+beautify_cell() {
+	bg="$1"
+	fg="$2"
+	icon="$3"
+	value="$(status_text "$4")"
+	printf '%s%s %s %s ' "$bg" "$fg" "$icon" "$value"
+}
+
+status_text() {
+	printf '%s' "$1" | sed 's/%{/ /g; s/\^/ /g'
+}
+
+short_text() {
+	limit="$1"
+	shift
+	printf '%s' "$*" | awk -v limit="$limit" '{
+		if (length($0) > limit) {
+			printf "%s...", substr($0, 1, limit - 3)
+		} else {
+			printf "%s", $0
+		}
+	}'
+}
+
+separator() {
+	current_bg="$1"
+	next_fg="$2"
+	printf '%s%s ' "$current_bg" "$next_fg"
+}
+
+battery_label="n/a"
+battery_icon=''
+battery_bg="$bg_mantle"
+battery_bg_fg="$fg_mantle"
+battery_fg="$fg_green"
+for bat in /sys/class/power_supply/BAT*; do
+	[ -d "$bat" ] || continue
+	charge_now="$(cat "$bat/charge_now" 2>/dev/null || true)"
+	charge_full="$(cat "$bat/charge_full" 2>/dev/null || true)"
+	capacity="$(cat "$bat/capacity" 2>/dev/null || true)"
+	status="$(cat "$bat/status" 2>/dev/null || true)"
+	if [ -n "$charge_now" ] && [ -n "$charge_full" ] && [ "$charge_full" -gt 0 ] 2>/dev/null; then
+		capacity="$(( (charge_now * 100 + charge_full - 1) / charge_full ))"
+	fi
+	case "$status" in
+		Charging)
+			battery_icon=''
+			battery_bg="$bg_green"
+			battery_bg_fg="$fg_green"
+			battery_fg="$fg_crust"
+			;;
+		Full)
+			battery_icon=''
+			battery_bg="$bg_mantle"
+			battery_bg_fg="$fg_mantle"
+			battery_fg="$fg_green"
+			;;
+		*)
+			battery_icon=''
+			battery_bg="$bg_mantle"
+			battery_bg_fg="$fg_mantle"
+			battery_fg="$fg_green"
+			;;
+	esac
+	[ -n "$capacity" ] && battery_label="${capacity}%"
+	break
+done
+
+cpu_percent() {
+	set -- $(awk '/^cpu / {print $2, $3, $4, $5, $6, $7, $8, $9, $10, $11}' /proc/stat)
+	user="$1"
+	nice="$2"
+	system="$3"
+	idle="$4"
+	iowait="$5"
+	irq="$6"
+	softirq="$7"
+	steal="$8"
+	guest="$9"
+	guest_nice="${10:-0}"
+
+	total=$((user + nice + system + idle + iowait + irq + softirq + steal + guest + guest_nice))
+	idle_total=$((idle + iowait))
+
+	if [ -r "$cpu_state_file" ]; then
+		set -- $(cat "$cpu_state_file" 2>/dev/null || true)
+		prev_total="${1:-0}"
+		prev_idle="${2:-0}"
+	else
+		prev_total=0
+		prev_idle=0
+	fi
+
+	printf '%s %s' "$total" "$idle_total" > "$cpu_state_file"
+
+	if [ "$prev_total" -eq 0 ] || [ "$total" -le "$prev_total" ] || [ "$idle_total" -lt "$prev_idle" ]; then
+		printf '0'
+		return
+	fi
+
+	delta_total=$((total - prev_total))
+	delta_idle=$((idle_total - prev_idle))
+	printf '%s' "$(( (100 * (delta_total - delta_idle) + delta_total / 2) / delta_total ))"
+}
+
+mem_percent() {
+	awk '
+		/^MemTotal:/ { total = $2 }
+		/^MemAvailable:/ { avail = $2 }
+		END {
+			if (total > 0 && avail >= 0) {
+				used = total - avail
+				printf "%d", (used * 100 + total / 2) / total
+			} else {
+				printf "0"
+			}
+		}
+	' /proc/meminfo
+}
+
+temp_celsius() {
+	for zone in /sys/class/thermal/thermal_zone*; do
+		[ -d "$zone" ] || continue
+		type="$(cat "$zone/type" 2>/dev/null || true)"
+		case "$type" in
+			BAT*|battery*|acpitz)
+				continue
+				;;
+			x86_pkg_temp|cpu_thermal|Package\ id\ 0|coretemp)
+				temp="$(cat "$zone/temp" 2>/dev/null || true)"
+				[ -n "$temp" ] || continue
+				printf '%s' "$((temp / 1000))"
+				return
+				;;
+		esac
+	done
+
+	for zone in /sys/class/thermal/thermal_zone*; do
+		[ -d "$zone" ] || continue
+		type="$(cat "$zone/type" 2>/dev/null || true)"
+		case "$type" in
+			BAT*|battery*)
+				continue
+				;;
+		esac
+		temp="$(cat "$zone/temp" 2>/dev/null || true)"
+		[ -n "$temp" ] || continue
+		printf '%s' "$((temp / 1000))"
+		return
+	done
+
+	printf 'n/a'
+}
+
+bspwm_desktop() {
+	if command -v bspc >/dev/null 2>&1; then
+		bspc query -D -d focused --names 2>/dev/null || true
+	fi
+}
+
+bspwm_layout() {
+	if ! command -v bspc >/dev/null 2>&1; then
+		return
+	fi
+
+	layout="$(bspc query -T -d focused 2>/dev/null | sed -n 's/.*"layout":"\([^"]*\)".*/\1/p' || true)"
+	case "$layout" in
+		monocle)
+			printf '[M]'
+			;;
+		tiled)
+			printf '[]='
+			;;
+		*)
+			printf '[?]'
+			;;
+	esac
+}
+
+bspwm_title() {
+	if ! command -v bspc >/dev/null 2>&1 || ! command -v xprop >/dev/null 2>&1; then
+		return
+	fi
+
+	node_id="$(bspc query -N -n focused 2>/dev/null || true)"
+	[ -n "$node_id" ] || return
+
+	xprop -id "$node_id" _NET_WM_NAME WM_NAME 2>/dev/null |
+		sed -n 's/.*= "\(.*\)"$/\1/p' |
+		sed -n '1p'
+}
+
+wifi="$(iwgetid -r 2>/dev/null || true)"
+wifi_icon=''
+wifi_label="$wifi"
+[ -z "$wifi_label" ] && wifi_icon='' && wifi_label='down'
+
+cpu_label="$(cpu_percent)%"
+cpu_icon=''
+
+mem_label="$(mem_percent)%"
+mem_icon=''
+
+temp_label="$(temp_celsius)°C"
+temp_icon=''
+if [ "$temp_label" = "n/a°C" ]; then
+	temp_label='n/a'
+fi
+
+volume="$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null | awk '{print int($2 * 100) "%"}' || true)"
+volume_icon=''
+volume_label="$volume"
+[ -z "$volume_label" ] && volume_icon='' && volume_label='n/a'
+
+pom_label="$(pom status --format=status 2>/dev/null || true)"
+pom_icon=''
+
+clock_icon=''
+clock="$(date '+%a %d %b %H:%M')"
+
+desktop_label="$(bspwm_desktop)"
+[ -z "$desktop_label" ] && desktop_label='?'
+desktop_icon=''
+
+layout_label="$(bspwm_layout)"
+[ -z "$layout_label" ] && layout_label='[?]'
+layout_icon=''
+
+title_label="$(short_text 80 "$(bspwm_title)")"
+[ -z "$title_label" ] && title_label='no window'
+title_icon=''
+
+status='%{l}'
+status="$status$(beautify_cell "$bg_mauve" "$fg_crust" "$desktop_icon" "$desktop_label")"
+status="$status$(beautify_cell "$bg_lavender" "$fg_crust" "$layout_icon" "$layout_label")"
+status="$status$(beautify_cell "$bg_surface0" "$fg_text" "$title_icon" "$title_label")"
+status="$status%{r}"
+status="$status$(beautify_cell "$bg_crust" "$fg_text" "$wifi_icon" "$wifi_label")"
+status="$status$(beautify_cell "$bg_lavender" "$fg_crust" "$cpu_icon" "$cpu_label")"
+status="$status$(beautify_cell "$bg_mantle" "$fg_green" "$mem_icon" "$mem_label")"
+status="$status$(beautify_cell "$bg_peach" "$fg_mantle" "$temp_icon" "$temp_label")"
+status="$status$(beautify_cell "$bg_surface0" "$fg_text" "$volume_icon" "$volume_label")"
+if [ -n "$pom_label" ]; then
+	status="$status$(beautify_cell "$bg_mauve" "$fg_crust" "$pom_icon" "$pom_label")"
+fi
+status="$status$(beautify_cell "$battery_bg" "$battery_fg" "$battery_icon" "$battery_label")"
+status="$status$(beautify_cell "$bg_peach" "$fg_mantle" "$clock_icon" "$clock")"
+status="$status$reset"
+
+printf '%s\n' "$status"

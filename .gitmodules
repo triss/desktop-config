@@ -1,0 +1,5 @@
+[submodule "src/lemonbar-xft"]
+	path = src/lemonbar-xft
+	url = https://gitlab.com/protesilaos/lemonbar-xft.git
+	branch = xft-port
+	ignore = untracked

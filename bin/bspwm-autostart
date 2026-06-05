@@ -19,7 +19,7 @@ start_bg() {
 {
 	printf '%s\n' "--- bspwm-autostart $(date '+%Y-%m-%d %H:%M:%S') ---"
 
-	killall -q stalonetray dunst 2>/dev/null || true
+	killall -q bspwm-status lemonbar lemonbar-xft stalonetray dunst 2>/dev/null || true
 
 	if command -v xsetroot >/dev/null 2>&1; then
 		xsetroot -solid '#000000' || printf 'xsetroot background setup failed\n' >&2
@@ -49,5 +49,11 @@ start_bg() {
 		start_bg udiskie udiskie --automount --notify
 	else
 		printf 'missing command: udiskie\n' >&2
+	fi
+
+	if command -v lemonbar-xft >/dev/null 2>&1 || command -v lemonbar >/dev/null 2>&1; then
+		start_bg bspwm-status "$HOME/.local/bin/bspwm-status"
+	else
+		printf 'missing command: lemonbar\n' >&2
 	fi
 } >>"$log_file" 2>&1
