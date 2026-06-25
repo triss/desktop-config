@@ -10,6 +10,13 @@ return {
         markdown = { 'markdownlint' },
       }
 
+      vim.diagnostic.config({
+        virtual_text = false,
+        virtual_lines = false,
+        signs = false,
+        underline = false,
+      }, lint.get_namespace 'markdownlint')
+
       -- To allow other plugins to add linters to require('lint').linters_by_ft,
       -- instead set linters_by_ft like this:
       -- lint.linters_by_ft = lint.linters_by_ft or {}
