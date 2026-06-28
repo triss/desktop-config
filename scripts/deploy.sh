@@ -197,7 +197,10 @@ deploy_links() {
 	link_file "$repo_dir/bin/jack_start.sh" "$home_dir/.local/bin/jack_start.sh"
 	link_file "$repo_dir/bin/jack_stop.sh" "$home_dir/.local/bin/jack_stop.sh"
 	link_file "$repo_dir/bin/jack_restart.sh" "$home_dir/.local/bin/jack_restart.sh"
-	chmod +x "$repo_dir/config/bspwm/bspwmrc" "$repo_dir/config/xsession" "$repo_dir/config/xsession-bspwm" "$repo_dir/bin/bspwm-autostart" "$repo_dir/bin/bspwm-session" "$repo_dir/bin/bspwm-status-string" "$repo_dir/bin/bspwm-status" "$repo_dir/bin/dwm-autostart" "$repo_dir/bin/restart-session" "$repo_dir/bin/dwm-status-string" "$repo_dir/bin/dwm-status" "$repo_dir/bin/rofi-wifi" "$repo_dir/bin/rofi-power" "$repo_dir/bin/media-watch-log" "$repo_dir/bin/pom" "$repo_dir/bin/random_wavs.sh" "$repo_dir/bin/aseqdump-color" "$repo_dir/bin/aseqdump-rofi" "$repo_dir/bin/dmenu" "$repo_dir/bin/dmenu_run" "$repo_dir/bin/jack_start.sh" "$repo_dir/bin/jack_stop.sh" "$repo_dir/bin/jack_restart.sh"
+	link_file "$repo_dir/bin/studio-up.sh" "$home_dir/.local/bin/studio-up.sh"
+	link_file "$repo_dir/bin/studio-patch.sh" "$home_dir/.local/bin/studio-patch.sh"
+	link_file "$repo_dir/config/wireplumber/wireplumber.conf.d/51-studio-names.conf" "$home_dir/.config/wireplumber/wireplumber.conf.d/51-studio-names.conf"
+	chmod +x "$repo_dir/config/bspwm/bspwmrc" "$repo_dir/config/xsession" "$repo_dir/config/xsession-bspwm" "$repo_dir/bin/bspwm-autostart" "$repo_dir/bin/bspwm-session" "$repo_dir/bin/bspwm-status-string" "$repo_dir/bin/bspwm-status" "$repo_dir/bin/dwm-autostart" "$repo_dir/bin/restart-session" "$repo_dir/bin/dwm-status-string" "$repo_dir/bin/dwm-status" "$repo_dir/bin/rofi-wifi" "$repo_dir/bin/rofi-power" "$repo_dir/bin/media-watch-log" "$repo_dir/bin/pom" "$repo_dir/bin/random_wavs.sh" "$repo_dir/bin/aseqdump-color" "$repo_dir/bin/aseqdump-rofi" "$repo_dir/bin/dmenu" "$repo_dir/bin/dmenu_run" "$repo_dir/bin/jack_start.sh" "$repo_dir/bin/jack_stop.sh" "$repo_dir/bin/jack_restart.sh" "$repo_dir/bin/studio-up.sh" "$repo_dir/bin/studio-patch.sh"
 }
 
 install_udev_rules() {
