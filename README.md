@@ -53,6 +53,7 @@ Codex should make changes in this repository first and deploy only through `./sc
 
 - `Super+Space`: rofi combi
 - `Super+t`: launch st
+- `Super+Shift+Enter`: tmux window picker
 - `Super+w`: wifi network picker
 - `Super+j/k`: focus next/previous window
 - `Super+h/l`: resize master area
@@ -82,6 +83,7 @@ The power-button binding needs `config/logind/90-suckless-power-key.conf` instal
 The alternate bspwm session uses `sxhkd` for key bindings:
 
 - `Super+Enter`: launch `$TERMINAL`, defaulting to `st`
+- `Super+Shift+Enter`: tmux window picker
 - `Super+Space`: `dmenu_run`
 - Power key: rofi power menu
 - `Super+Escape`: reload `sxhkd`
@@ -238,6 +240,9 @@ The Neovim config uses `xclip` or `xsel` for X selections:
 ## tmux
 
 `config/tmux/tmux.conf` uses the shared Catppuccin Mocha colours for the status bar, active window, panes, copy mode, prompts, and clock. It enables true colour support, mouse handling, and focus events.
+
+Plain `st` launches start `tmux new-session` by default, so each interactive terminal opens attached to a fresh tmux session. Command terminals launched with `st -e ...` keep running their explicit command directly.
+`bin/rofi-tmux-window` lists tmux windows across sessions in rofi. Choosing a window switches the target tmux session to that window, focuses an already attached `st` client when one can be found, or opens a new `st` attached to the selected session.
 
 ## st
 

@@ -12,11 +12,18 @@ static int borderpx = 2;
  * What program is execed by st depends of these precedence rules:
  * 1: program passed with -e
  * 2: scroll and/or utmp
- * 3: SHELL environment variable
- * 4: value of shell in /etc/passwd
- * 5: value of shell in config.h
+ * 3: value of defaultcmd in config.h
+ * 4: SHELL environment variable, when defaultcmd falls back
+ * 5: value of shell in /etc/passwd, when defaultcmd falls back
+ * 6: value of shell in config.h, when defaultcmd falls back
  */
 static char *shell = "/bin/sh";
+char *defaultcmd[] = {
+	"/bin/sh",
+	"-lc",
+	"unset TMUX; if command -v tmux >/dev/null 2>&1; then exec tmux new-session; fi; exec \"${SHELL:-/bin/sh}\"",
+	NULL
+};
 char *utmp = NULL;
 /* scroll program: to enable use a string like "scroll" */
 char *scroll = NULL;

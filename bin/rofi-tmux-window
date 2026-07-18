@@ -1,0 +1,85 @@
+#!/bin/sh
+set -eu
+
+prompt='tmux window'
+
+need() {
+	if ! command -v "$1" >/dev/null 2>&1; then
+		printf 'missing command: %s\n' "$1" >&2
+		exit 127
+	fi
+}
+
+show_error() {
+	if command -v rofi >/dev/null 2>&1; then
+		rofi -e "$1"
+	else
+		printf '%s\n' "$1" >&2
+	fi
+}
+
+focus_attached_client() {
+	session="$1"
+
+	command -v xdotool >/dev/null 2>&1 || return 1
+
+	clients="$(tmux list-clients -t "$session" -F '#{client_pid}' 2>/dev/null || true)"
+	[ -n "$clients" ] || return 1
+
+	for client_pid in $clients; do
+		parent_pid="$(ps -o ppid= -p "$client_pid" 2>/dev/null | tr -d ' ')"
+		[ -n "$parent_pid" ] || continue
+
+		window_id="$(xdotool search --pid "$parent_pid" 2>/dev/null | tail -n 1 || true)"
+		[ -n "$window_id" ] || continue
+
+		xdotool windowactivate "$window_id" >/dev/null 2>&1 && return 0
+	done
+
+	return 1
+}
+
+need tmux
+need rofi
+
+windows="$(
+	tmux list-windows -a -F '#{session_id}:#{window_id}	#{session_id}	#{?window_active,*, } #{session_name}:#{window_index} #{window_name}  #{pane_current_path}' 2>/dev/null || true
+)"
+
+if [ -z "$windows" ]; then
+	show_error 'no tmux windows'
+	exit 1
+fi
+
+menu="$(printf '%s\n' "$windows" | cut -f3-)"
+index="$(
+	printf '%s\n' "$menu" |
+		rofi -dmenu -i -no-custom -p "$prompt" -format i
+)" || exit 0
+
+case "$index" in
+	''|*[!0-9]*)
+		exit 1
+		;;
+esac
+
+line_number=$((index + 1))
+selection="$(printf '%s\n' "$windows" | sed -n "${line_number}p")"
+target="$(printf '%s\n' "$selection" | cut -f1)"
+session="$(printf '%s\n' "$selection" | cut -f2)"
+
+[ -n "$target" ] || exit 1
+[ -n "$session" ] || exit 1
+
+tmux select-window -t "$target"
+
+if [ -n "${TMUX:-}" ]; then
+	exec tmux switch-client -t "$target"
+fi
+
+if focus_attached_client "$session"; then
+	exit 0
+fi
+
+need st
+exec st -e tmux attach-session -t "$session"

@@ -690,6 +690,10 @@ execsh(char *cmd, char **args)
 	} else if (utmp) {
 		prog = utmp;
 		arg = NULL;
+	} else if (defaultcmd) {
+		prog = defaultcmd[0];
+		args = defaultcmd;
+		arg = NULL;
 	} else {
 		prog = sh;
 		arg = NULL;

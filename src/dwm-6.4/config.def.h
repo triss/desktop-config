@@ -77,6 +77,7 @@ static const char *dmenucmd[] = { "dmenu_run", "-fn", dmenufont, "-nb", col_crus
 static const char *termcmd[]  = { "st", NULL };
 static const char *roficmd[]       = { "rofi", "-show", "combi", NULL };
 static const char *powercmd[]      = { "/home/tris/.local/bin/rofi-power", NULL };
+static const char *tmuxwindowcmd[] = { "/home/tris/.local/bin/rofi-tmux-window", NULL };
 
 static const Key keys[] = {
 	/* modifier                     key        function        argument */
@@ -91,6 +92,7 @@ static const Key keys[] = {
 	{ 0,                            XF86XK_PowerDown,         spawn,          {.v = powercmd } },
 	{ MODKEY,                       XK_space,  spawn,          {.v = roficmd } },
 	{ MODKEY,                       XK_t,      spawn,          {.v = termcmd } },
+	{ MODKEY|ShiftMask,             XK_Return, spawn,          {.v = tmuxwindowcmd } },
 	{ MODKEY,                       XK_w,      spawn,          SHCMD("$HOME/.local/bin/rofi-wifi") },
 	{ MODKEY,                       XK_j,      focusstack,     {.i = +1 } },
 	{ MODKEY,                       XK_k,      focusstack,     {.i = -1 } },
