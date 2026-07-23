@@ -238,9 +238,7 @@ vim.diagnostic.config {
   jump = { float = true },
 }
 
-vim.keymap.set('n', '<leader>q', function()
-  vim.diagnostic.setqflist { open = true }
-end, { desc = 'Open diagnostic [Q]uickfix list' })
+vim.keymap.set('n', '<leader>q', function() vim.diagnostic.setqflist { open = true } end, { desc = 'Open diagnostic [Q]uickfix list' })
 
 -- Exit terminal mode in the builtin terminal with a shortcut that is a bit easier
 -- for people to discover. Otherwise, you normally need to press <C-\><C-n>, which
@@ -703,21 +701,30 @@ require('lazy').setup({
       -- Special Lua Config, as recommended by neovim help docs
       vim.lsp.config('lua_ls', {
         on_init = function(client)
-          if client.workspace_folders then
-            local path = client.workspace_folders[1].name
-            if path ~= vim.fn.stdpath 'config' and (vim.uv.fs_stat(path .. '/.luarc.json') or vim.uv.fs_stat(path .. '/.luarc.jsonc')) then return end
-          end
+          local path = client.workspace_folders and client.workspace_folders[1].name
+          -- Only load the full nvim runtime + Renoise library when editing this
+          -- config itself; other Lua projects get plain lua_ls defaults so their
+          -- workspace scan doesn't balloon to thousands of unrelated files.
+          if path ~= vim.fn.stdpath 'config' then return end
+
+          local renoise_types = '/home/tris/Downloads/rns_354_linux_x86_64/Resources/Scripts/Types/renoise'
 
           client.config.settings.Lua = vim.tbl_deep_extend('force', client.config.settings.Lua, {
             runtime = {
               version = 'LuaJIT',
               path = { 'lua/?.lua', 'lua/?/init.lua' },
+              plugin = renoise_types .. '/plugin.lua',
             },
             workspace = {
               checkThirdParty = false,
               -- NOTE: this is a lot slower and will cause issues when working on your own configuration.
               --  See https://github.com/neovim/nvim-lspconfig/issues/3189
-              library = vim.api.nvim_get_runtime_file('', true),
+              library = vim.list_extend(vim.api.nvim_get_runtime_file('', true), {
+                renoise_types,
+              }),
+            },
+            diagnostics = {
+              globals = { 'renoise', 'rprint', 'oprint', 'class' },
             },
           })
         end,
@@ -926,6 +933,16 @@ require('lazy').setup({
 
   { -- Highlight, edit, and navigate code
     'nvim-treesitter/nvim-treesitter',
+    build = ':TSUpdate',
+    opts = {
+      ensure_installed = {
+        'uxntal',
+      },
+      highlight = {
+        enable = true,
+      },
+    },
+
     config = function()
       local filetypes = { 'bash', 'c', 'clojure', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' }
       require('nvim-treesitter').install(filetypes)
@@ -943,6 +960,7 @@ require('lazy').setup({
       vim.g['conjure#client#clojure#nrepl#connection#auto_repl#enabled'] = false
     end,
   },
+  { 'davidgranstrom/scnvim-tmux' },
   {
     'davidgranstrom/scnvim',
     ft = 'supercollider',
@@ -978,6 +996,7 @@ require('lazy').setup({
           },
         }, -- your config here
       }
+      scnvim.load_extension 'tmux'
     end,
   },
   {
@@ -1035,5 +1054,16 @@ require('lazy').setup({
   },
 })
 
+vim.filetype.add {
+  extension = {
+    tal = 'uxntal',
+    uxn = 'uxntal',
+    uxntal = 'uxntal',
+  },
+}
+vim.api.nvim_create_autocmd('FileType', {
+  pattern = 'uxntal',
+  callback = function() vim.treesitter.start() end,
+})
 -- The line beneath this is called `modeline`. See `:help modeline`
 -- vim: ts=2 sts=2 sw=2 et
