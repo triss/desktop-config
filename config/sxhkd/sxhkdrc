@@ -6,6 +6,10 @@
 super + {Return,KP_Enter}
 	st
 
+# tmux window selector
+super + shift + {Return,KP_Enter}
+	rofi-tmux-window
+
 # program launcher
 super + @space
 	rofi -show combi
